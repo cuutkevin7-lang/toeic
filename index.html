@@ -482,7 +482,15 @@
         .flip-card-back h3 { margin-top: .5rem; font-size: 2rem; font-weight: 700; line-height: 1.35; }
         .flip-card-back h3.long { font-size: 1.375rem; }
         .card-example { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--hm-line); }
-        .card-example #card-example { font-size: 1.25rem; line-height: 1.5; }
+        .card-example #card-example { font-size: 1.25rem; line-height: 1.6; cursor: auto; }
+        .card-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .card-tools small { color: var(--hm-soft); font-size: .875rem; }
+        /* 例句裡有字卡的單字：點線底線，點下去看那張字卡 */
+        .ex-link { padding: .3em 0; text-decoration: underline dotted var(--hm-soft) 1px; text-underline-offset: .25em; }
+        .ex-link:hover, .ex-link:active { color: var(--hm-blue); text-decoration-color: currentColor; }
+        /* 沒翻面時，背面的連結不能用鍵盤選到 */
+        .flip-card-back { visibility: hidden; transition: visibility .6s; }
+        .flipped .flip-card-back { visibility: visible; }
         .card-example #card-example-zh { margin-top: .25rem; color: var(--hm-soft); line-height: 1.6; }
         .card-synonyms { margin-top: .25rem; color: var(--hm-soft); font-size: .9375rem; }
         .card-synonyms span { margin-left: .75rem; color: var(--hm-ink); font-size: 1.0625rem; }
@@ -698,7 +706,7 @@
         }
         @media (min-width: 1024px) { .toast { bottom: 1.5rem; } }
         footer div { color: var(--hm-soft); }
-        @media (prefers-reduced-motion: reduce) { .flip-card-inner { transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .flip-card-inner, .flip-card-back { transition: none; } }
     </style>
 </head>
 <body class="bg-gray-50 text-[#202020] dark:bg-[#121212] dark:text-white font-sans min-h-screen">
@@ -847,10 +855,13 @@
                             <div class="card-example">
                                 <p id="card-example" lang="en"></p>
                                 <p id="card-example-zh"></p>
+                                <div class="card-tools">
                                 <button class="card-speak" onclick="speakExample(event)">
                                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
                                     朗讀例句
                                 </button>
+                                <small>點單字可以看字卡</small>
+                                </div>
                             </div>
                             <p id="card-synonyms-wrap" class="card-synonyms hidden">同義字<span id="card-synonyms" lang="en"></span></p>
                         </div>
@@ -1812,8 +1823,8 @@
                 {word: `career`, translation: `職業；事業`, pos: `noun`, category: `business`, example: `He started his career as a waiter.`},
                 {word: `carve out`, translation: `騰出（時間）；開創`, pos: `phrase`, category: `action`, example: `I try to carve out an hour for exercise every day.`},
                 {word: `case`, translation: `案件；情況；箱子`, pos: `noun`, category: `business`, example: `The police are still working on the case.`},
-                {word: `catch`, translation: `接球；捕獲物；（隱藏的）陷阱`, pos: `noun`, category: `action`, example: `It's free? What's the catch?`},
-                {word: `cause`, translation: `原因`, pos: `noun`, category: `description`, example: `What was the cause of the fire?`},
+                {word: `catch`, translation: `接球；捕獲物；（隱藏的）陷阱〔動〕抓住；趕上`, pos: `noun`, category: `action`, example: `It's free? What's the catch?`},
+                {word: `cause`, translation: `原因〔動〕造成`, pos: `noun`, category: `description`, example: `What was the cause of the fire?`},
                 {word: `celebration`, translation: `慶祝；慶典`, pos: `noun`, category: `society`, example: `We had a small celebration for my graduation.`},
                 {word: `century`, translation: `世紀`, pos: `noun`, category: `society`, example: `This church was built in the 18th century.`},
                 {word: `chain`, translation: `鏈子；連鎖店`, pos: `noun`, category: `daily_life`, example: `My bicycle chain came off this morning.`},
@@ -1823,7 +1834,7 @@
                 {word: `characteristic`, translation: `特徵`, pos: `noun`, category: `description`, example: `A long neck is a characteristic of giraffes.`},
                 {word: `cheerful`, translation: `愉快的`, pos: `adjective`, category: `emotion`, example: `She greeted everyone with a cheerful smile.`},
                 {word: `cherry`, translation: `櫻桃`, pos: `noun`, category: `food`, example: `She put a cherry on top of the ice cream.`},
-                {word: `chip`, translation: `碰出缺口；削下`, pos: `verb`, category: `action`, example: `Be careful not to chip the cup.`},
+                {word: `chip`, translation: `碰出缺口；削下〔名〕晶片`, pos: `verb`, category: `action`, example: `Be careful not to chip the cup.`},
                 {word: `chopped`, translation: `切碎的`, pos: `adjective`, category: `action`, example: `Add the chopped onions to the soup.`},
                 {word: `clear`, translation: `清楚的；清澈的`, pos: `adjective`, category: `description`, example: `The water is so clear that you can see the fish.`},
                 {word: `clothing`, translation: `服裝`, pos: `noun`, category: `action`, example: `Bring warm clothing for the mountain trip.`},
@@ -1920,13 +1931,13 @@
                 {word: `extremely`, translation: `非常地`, pos: `adverb`, category: `description`, example: `It is extremely hot today.`},
                 {word: `facial`, translation: `臉部的`, pos: `adjective`, category: `description`, example: `I use a facial cleanser every night.`},
                 {word: `fair`, translation: `公平的`, pos: `adjective`, category: `description`, example: `It's not fair! She got a bigger piece.`},
-                {word: `fancy`, translation: `想要；喜歡`, pos: `verb`, category: `daily_life`, example: `Do you fancy a cup of coffee?`},
+                {word: `fancy`, translation: `想要；喜歡〔形〕高級的`, pos: `verb`, category: `daily_life`, example: `Do you fancy a cup of coffee?`},
                 {word: `faraway`, translation: `遙遠的`, pos: `adjective`, category: `daily_life`, example: `She sent me a postcard from a faraway country.`},
                 {word: `fear`, translation: `恐懼`, pos: `noun`, category: `emotion`, example: `I have a fear of heights.`},
                 {word: `feast for sb.／sth.`, translation: `（感官的）饗宴`, pos: `phrase`, category: `daily_life`, example: `The fireworks were a feast for the eyes.`},
                 {word: `female`, translation: `女性的`, pos: `adjective`, category: `description`, example: `Is your cat male or female?`},
                 {word: `fierce`, translation: `激烈的；兇猛的`, pos: `adjective`, category: `description`, example: `The dog looks fierce, but it's friendly.`},
-                {word: `fine`, translation: `良好的`, pos: `adjective`, category: `daily_life`, example: `I'm fine, thank you.`},
+                {word: `fine`, translation: `良好的〔名〕罰款`, pos: `adjective`, category: `daily_life`, example: `I'm fine, thank you.`},
                 {word: `flame`, translation: `火焰`, pos: `noun`, category: `daily_life`, example: `Turn down the flame, or the fish will burn.`},
                 {word: `flavor`, translation: `味道；風味`, pos: `noun`, category: `food`, example: `What flavor of ice cream do you want?`},
                 {word: `float sb.’s boat`, translation: `合某人的胃口；引起某人的興趣`, pos: `phrase`, category: `daily_life`, example: `Horror movies really don't float my boat.`},
@@ -1958,7 +1969,7 @@
                 {word: `guard`, translation: `警衛；守衛`, pos: `noun`, category: `daily_life`, example: `The guard asked to see my student card.`},
                 {word: `guidance`, translation: `指導；引導`, pos: `noun`, category: `business`, example: `With my mom's guidance, I baked a cake.`},
                 {word: `handcrafted`, translation: `手工製作的`, pos: `adjective`, category: `daily_life`, example: `I bought a handcrafted cup at the market.`},
-                {word: `handle`, translation: `處理；應付`, pos: `verb`, category: `daily_life`, example: `Don't worry. I can handle it.`},
+                {word: `handle`, translation: `處理；應付〔名〕把手`, pos: `verb`, category: `daily_life`, example: `Don't worry. I can handle it.`},
                 {word: `handy`, translation: `便利的`, pos: `adjective`, category: `daily_life`, example: `A small umbrella is handy in rainy season.`},
                 {word: `hardship`, translation: `困苦；艱難`, pos: `noun`, category: `daily_life`, example: `My grandparents went through a lot of hardship.`},
                 {word: `harmony`, translation: `和諧`, pos: `noun`, category: `daily_life`, example: `The two families live in harmony.`},
@@ -2040,7 +2051,7 @@
                 {word: `out of date`, translation: `過期的；過時的`, pos: `phrase`, category: `action`, example: `This milk is out of date.`},
                 {word: `overlook`, translation: `忽略；俯瞰`, pos: `verb`, category: `daily_life`, example: `It's easy to overlook small mistakes.`},
                 {word: `overtake`, translation: `超車；超越`, pos: `verb`, category: `daily_life`, example: `A red car overtook us on the bridge.`},
-                {word: `part`, translation: `部分`, pos: `noun`, category: `society`, example: `The best part of the trip was the food.`},
+                {word: `part`, translation: `部分；零件`, pos: `noun`, category: `society`, example: `The best part of the trip was the food.`},
                 {word: `participation`, translation: `參與`, pos: `noun`, category: `society`, example: `Class participation counts for 20 percent of the grade.`},
                 {word: `partnership`, translation: `合作關係`, pos: `noun`, category: `business`, example: `The two sisters run the shop in partnership.`},
                 {word: `passenger`, translation: `乘客`, pos: `noun`, category: `daily_life`, example: `The bus driver waited for the last passenger.`},
@@ -2055,7 +2066,7 @@
                 {word: `plum`, translation: `李子；梅子`, pos: `noun`, category: `daily_life`, example: `This plum is very sour.`},
                 {word: `poke fun at／of`, translation: `嘲笑`, pos: `phrase`, category: `daily_life`, example: `Don't poke fun at his accent.`},
                 {word: `popularity`, translation: `受歡迎；流行`, pos: `noun`, category: `daily_life`, example: `The popularity of bubble tea keeps growing.`},
-                {word: `post`, translation: `職位；貼文`, pos: `noun`, category: `business`, example: `I saw your post about the lost dog.`},
+                {word: `post`, translation: `職位；貼文〔動〕張貼；發文`, pos: `noun`, category: `business`, example: `I saw your post about the lost dog.`},
                 {word: `powerful`, translation: `強大的`, pos: `adjective`, category: `description`, example: `This little fan is surprisingly powerful.`},
                 {word: `prayer`, translation: `禱告；祈禱`, pos: `noun`, category: `action`, example: `He said a prayer before dinner.`},
                 {word: `preferable`, translation: `更好的；更合意的`, pos: `adjective`, category: `daily_life`, example: `Taking the train is preferable to driving.`},
@@ -2078,7 +2089,7 @@
                 {word: `punch`, translation: `打洞；用拳頭打`, pos: `verb`, category: `daily_life`, example: `Punch a hole in the paper.`},
                 {word: `pursuit`, translation: `追求`, pos: `noun`, category: `daily_life`, example: `He moved to Taipei in pursuit of his dream.`},
                 {word: `quality`, translation: `品質`, pos: `noun`, category: `daily_life`, example: `These shoes are cheap, but the quality is good.`},
-                {word: `raise`, translation: `提高；舉起；養育`, pos: `verb`, category: `action`, example: `They raised three children in a small house.`},
+                {word: `raise`, translation: `提高；舉起；養育；籌募`, pos: `verb`, category: `action`, example: `They raised three children in a small house.`},
                 {word: `range`, translation: `範圍`, pos: `noun`, category: `daily_life`, example: `This hotel is out of our price range.`},
                 {word: `reach`, translation: `到達；搆到`, pos: `verb`, category: `action`, example: `I can't reach the top shelf.`},
                 {word: `recognition`, translation: `認可；辨識`, pos: `noun`, category: `daily_life`, example: `My phone uses face recognition.`},
@@ -2220,7 +2231,7 @@
                 {word: `benefit`, translation: `好處；益處`, pos: `noun`, category: `daily_life`, example: `One benefit of walking is that it's free.`},
                 {word: `blackboard`, translation: `黑板`, pos: `noun`, category: `business`, example: `The teacher wrote her name on the blackboard.`},
                 {word: `blanket`, translation: `毯子`, pos: `noun`, category: `daily_life`, example: `The baby is sleeping under a blanket.`},
-                {word: `board`, translation: `板子；委員會`, pos: `noun`, category: `business`, example: `Put the notice on the board.`},
+                {word: `board`, translation: `板子；委員會〔動〕上（車、船、飛機）`, pos: `noun`, category: `business`, example: `Put the notice on the board.`},
                 {word: `bonus`, translation: `獎金；紅利`, pos: `noun`, category: `business`, example: `I got a bonus before Lunar New Year.`},
                 {word: `boost`, translation: `提升；促進`, pos: `verb`, category: `action`, example: `A short nap can boost your energy.`},
                 {word: `born`, translation: `出生的；天生的`, pos: `adjective`, category: `daily_life`, example: `She was born in a small town in Taiwan.`},
@@ -2232,7 +2243,7 @@
                 {word: `budget`, translation: `預算`, pos: `noun`, category: `business`, example: `Our budget for the trip is 30,000 dollars.`},
                 {word: `burn`, translation: `燃燒；燙傷；燒焦`, pos: `verb`, category: `daily_life`, example: `Be careful not to burn the toast.`},
                 {word: `business trip`, translation: `出差`, pos: `noun`, category: `business`, example: `Dad is away on a business trip.`},
-                {word: `call`, translation: `電話；通話`, pos: `noun`, category: `daily_life`, example: `Give me a call when you get home.`},
+                {word: `call`, translation: `電話；通話〔動〕打電話；叫`, pos: `noun`, category: `daily_life`, example: `Give me a call when you get home.`},
                 {word: `campus`, translation: `校園`, pos: `noun`, category: `daily_life`, example: `There are many bicycles on campus.`},
                 {word: `capacity`, translation: `容量；能力`, pos: `noun`, category: `daily_life`, example: `The elevator has a capacity of ten people.`},
                 {word: `catalog`, translation: `商品目錄`, pos: `noun`, category: `business`, example: `I found this sofa in a catalog.`},
@@ -2244,7 +2255,7 @@
                 {word: `certificate`, translation: `證書；證明`, pos: `noun`, category: `daily_life`, example: `I got a certificate after the first-aid class.`},
                 {word: `chance`, translation: `機會`, pos: `noun`, category: `business`, example: `Give me one more chance.`},
                 {word: `change`, translation: `改變；零錢`, pos: `noun`, category: `description`, example: `Do you have any change for the bus?`},
-                {word: `charge`, translation: `費用`, pos: `noun`, category: `economy`, example: `There is no charge for parking.`},
+                {word: `charge`, translation: `費用〔動〕收費；充電`, pos: `noun`, category: `economy`, example: `There is no charge for parking.`},
                 {word: `chart`, translation: `圖表`, pos: `noun`, category: `society`, example: `This chart shows how tall I was each year.`},
                 {word: `check out`, translation: `退房；結帳；看看`, pos: `phrase`, category: `action`, example: `We have to check out before eleven.`},
                 {word: `chef`, translation: `廚師`, pos: `noun`, category: `food`, example: `The chef made a special cake for us.`},
@@ -2252,7 +2263,7 @@
                 {word: `child／children`, translation: `小孩（單數／複數）`, pos: `noun`, category: `daily_life`, example: `A child is crying in the store.`},
                 {word: `choose`, translation: `選擇`, pos: `verb`, category: `daily_life`, example: `I can't choose between the two dresses.`},
                 {word: `class`, translation: `課程；階級`, pos: `noun`, category: `daily_life`, example: `I'm late for class again.`},
-                {word: `clean`, translation: `乾淨的`, pos: `adjective`, category: `description`, example: `Are your hands clean?`},
+                {word: `clean`, translation: `乾淨的〔動〕打掃；清潔`, pos: `adjective`, category: `description`, example: `Are your hands clean?`},
                 {word: `client`, translation: `客戶`, pos: `noun`, category: `business`, example: `She is having lunch with a client.`},
                 {word: `closely`, translation: `仔細地；嚴密地`, pos: `adverb`, category: `description`, example: `Look closely and you'll see a tiny bird.`},
                 {word: `closet`, translation: `衣櫥`, pos: `noun`, category: `daily_life`, example: `My closet is full, but I have nothing to wear.`},
@@ -2309,7 +2320,7 @@
                 {word: `discuss`, translation: `討論`, pos: `verb`, category: `business`, example: `Let's discuss it over dinner.`},
                 {word: `display`, translation: `展示；陳列`, pos: `verb`, category: `daily_life`, example: `The cakes are displayed in the window.`},
                 {word: `draw`, translation: `畫畫；拉`, pos: `verb`, category: `daily_life`, example: `My son loves to draw cars.`},
-                {word: `drink`, translation: `喝`, pos: `verb`, category: `food`, example: `You should drink more water.`},
+                {word: `drink`, translation: `喝〔名〕飲料`, pos: `verb`, category: `food`, example: `You should drink more water.`},
                 {word: `due`, translation: `到期的；預定的`, pos: `adjective`, category: `daily_life`, example: `My rent is due on the first.`},
                 {word: `during`, translation: `在～期間`, pos: `preposition`, category: `daily_life`, example: `My phone rang during the movie.`},
                 {word: `early`, translation: `早的；提早的`, pos: `adjective`, category: `description`, example: `I had an early dinner today.`},
@@ -2341,7 +2352,7 @@
                 {word: `feel`, translation: `感覺；覺得`, pos: `verb`, category: `emotion`, example: `I feel tired today.`},
                 {word: `figure`, translation: `數字；身材；人物`, pos: `noun`, category: `business`, example: `She has a great figure.`},
                 {word: `fill`, translation: `裝滿；填寫`, pos: `verb`, category: `daily_life`, example: `Please fill this bottle with water.`},
-                {word: `final`, translation: `最終的`, pos: `adjective`, category: `description`, example: `This is my final answer.`},
+                {word: `final`, translation: `最終的〔名〕決賽`, pos: `adjective`, category: `description`, example: `This is my final answer.`},
                 {word: `find`, translation: `找到；發現`, pos: `verb`, category: `daily_life`, example: `I can't find my keys.`},
                 {word: `first`, translation: `首先；最先`, pos: `adverb`, category: `daily_life`, example: `Eat first, then play.`},
                 {word: `flexible`, translation: `靈活的；有彈性的`, pos: `adjective`, category: `description`, example: `Yoga makes your body more flexible.`},
@@ -2383,7 +2394,7 @@
                 {word: `independent`, translation: `獨立的；自主的`, pos: `adjective`, category: `description`, example: `She became independent after she moved out.`},
                 {word: `influence`, translation: `影響`, pos: `verb`, category: `daily_life`, example: `Don't let other people influence your choice.`},
                 {word: `injury`, translation: `受傷；傷害`, pos: `noun`, category: `daily_life`, example: `A knee injury kept him out of the game.`},
-                {word: `interest`, translation: `興趣`, pos: `noun`, category: `daily_life`, example: `He has no interest in sports.`},
+                {word: `interest`, translation: `興趣；利息`, pos: `noun`, category: `daily_life`, example: `He has no interest in sports.`},
                 {word: `Internet`, translation: `網路`, pos: `noun`, category: `business`, example: `The Internet is down again.`},
                 {word: `jeans`, translation: `牛仔褲`, pos: `noun`, category: `daily_life`, example: `These jeans are too tight.`},
                 {word: `Japan`, translation: `日本`, pos: `noun`, category: `daily_life`, example: `We're going to Japan to see the snow.`},
@@ -2400,15 +2411,15 @@
                 {word: `leg`, translation: `腿`, pos: `noun`, category: `daily_life`, example: `He broke his leg while skiing.`},
                 {word: `less`, translation: `較少的`, pos: `adjective`, category: `description`, example: `I'm trying to eat less sugar.`},
                 {word: `life`, translation: `生活；生命；人生`, pos: `noun`, category: `daily_life`, example: `Life in the countryside is quiet.`},
-                {word: `light`, translation: `光線；燈`, pos: `noun`, category: `daily_life`, example: `Please turn off the light.`},
+                {word: `light`, translation: `光線；燈〔形〕輕的`, pos: `noun`, category: `daily_life`, example: `Please turn off the light.`},
                 {word: `limited`, translation: `有限的`, pos: `adjective`, category: `description`, example: `Seats are limited, so book early.`},
-                {word: `list`, translation: `清單`, pos: `noun`, category: `action`, example: `I made a shopping list.`},
+                {word: `list`, translation: `清單〔動〕列出`, pos: `noun`, category: `action`, example: `I made a shopping list.`},
                 {word: `living room`, translation: `客廳`, pos: `noun`, category: `action`, example: `The kids are playing in the living room.`},
                 {word: `lock`, translation: `鎖住`, pos: `verb`, category: `daily_life`, example: `Did you lock the door?`},
                 {word: `London`, translation: `倫敦`, pos: `noun`, category: `daily_life`, example: `It rains a lot in London.`},
                 {word: `look`, translation: `看`, pos: `verb`, category: `action`, example: `Look at that cute dog!`},
                 {word: `Los Angeles`, translation: `洛杉磯`, pos: `noun`, category: `daily_life`, example: `My cousin lives in Los Angeles.`},
-                {word: `lower`, translation: `較低的；下層的`, pos: `adjective`, category: `description`, example: `Put the shoes on the lower shelf.`},
+                {word: `lower`, translation: `較低的；下層的〔動〕降低`, pos: `adjective`, category: `description`, example: `Put the shoes on the lower shelf.`},
                 {word: `magazine`, translation: `雜誌`, pos: `noun`, category: `daily_life`, example: `I read a magazine while I waited.`},
                 {word: `main branch`, translation: `總店；總行`, pos: `noun`, category: `action`, example: `You have to go to the main branch of the bank.`},
                 {word: `make`, translation: `製作；使得`, pos: `verb`, category: `action`, example: `I'll make some sandwiches.`},
@@ -2437,14 +2448,14 @@
                 {word: `once`, translation: `一次；曾經`, pos: `adverb`, category: `daily_life`, example: `I have been to Korea once.`},
                 {word: `option`, translation: `選擇`, pos: `noun`, category: `action`, example: `Taking the bus is the cheapest option.`},
                 {word: `output`, translation: `產量；輸出`, pos: `noun`, category: `action`, example: `The output of the factory doubled this year.`},
-                {word: `over`, translation: `結束；超過`, pos: `adverb`, category: `description`, example: `The movie is over.`},
+                {word: `over`, translation: `結束；超過〔介〕在…上方`, pos: `adverb`, category: `description`, example: `The movie is over.`},
                 {word: `owe`, translation: `欠`, pos: `verb`, category: `daily_life`, example: `You owe me 200 dollars.`},
                 {word: `overall`, translation: `整體的`, pos: `adjective`, category: `daily_life`, example: `The overall cost of the trip was low.`},
                 {word: `pack`, translation: `打包；裝箱`, pos: `verb`, category: `daily_life`, example: `Have you packed your bag yet?`},
                 {word: `paint`, translation: `油漆；作畫`, pos: `verb`, category: `daily_life`, example: `We painted the bedroom blue.`},
                 {word: `parents`, translation: `父母`, pos: `noun`, category: `daily_life`, example: `I call my parents every weekend.`},
                 {word: `partner`, translation: `夥伴；伴侶`, pos: `noun`, category: `society`, example: `Find a partner for this game.`},
-                {word: `patient`, translation: `病人`, pos: `noun`, category: `daily_life`, example: `The nurse is talking to a patient.`},
+                {word: `patient`, translation: `病人〔形〕有耐心的`, pos: `noun`, category: `daily_life`, example: `The nurse is talking to a patient.`},
                 {word: `pay`, translation: `付錢；支付`, pos: `verb`, category: `daily_life`, example: `Can I pay with my phone?`},
                 {word: `peer`, translation: `同齡者；同儕`, pos: `noun`, category: `daily_life`, example: `Teenagers care about what their peers think.`},
                 {word: `perfect`, translation: `完美的`, pos: `adjective`, category: `description`, example: `The weather is perfect for a picnic.`},
@@ -2486,7 +2497,7 @@
                 {word: `schedule`, translation: `時間表；行程`, pos: `noun`, category: `business`, example: `My schedule is full this week.`},
                 {word: `science`, translation: `科學`, pos: `noun`, category: `description`, example: `Science was my best subject at school.`},
                 {word: `season`, translation: `季節`, pos: `noun`, category: `nature`, example: `Autumn is my favorite season.`},
-                {word: `second`, translation: `第二的`, pos: `adjective`, category: `daily_life`, example: `This is my second cup of coffee today.`},
+                {word: `second`, translation: `第二的〔名〕秒`, pos: `adjective`, category: `daily_life`, example: `This is my second cup of coffee today.`},
                 {word: `select`, translation: `選擇；挑選`, pos: `verb`, category: `action`, example: `Select a drink and press the button.`},
                 {word: `senior`, translation: `年長的；資深的`, pos: `adjective`, category: `description`, example: `There are special seats for senior citizens.`},
                 {word: `serve`, translation: `供應；服務`, pos: `verb`, category: `action`, example: `This café serves breakfast all day.`},
@@ -2523,7 +2534,7 @@
                 {word: `subject`, translation: `科目；主題`, pos: `noun`, category: `daily_life`, example: `What is your favorite subject?`},
                 {word: `take`, translation: `拿；帶走；花費`, pos: `verb`, category: `daily_life`, example: `Take an umbrella with you.`},
                 {word: `taste`, translation: `味道；品味`, pos: `noun`, category: `food`, example: `I don't like the taste of coffee.`},
-                {word: `tear`, translation: `眼淚`, pos: `noun`, category: `emotion`, example: `A tear rolled down her face.`},
+                {word: `tear`, translation: `眼淚〔動〕撕破`, pos: `noun`, category: `emotion`, example: `A tear rolled down her face.`},
                 {word: `take a look`, translation: `看一看`, pos: `phrase`, category: `daily_life`, example: `Take a look at this photo.`},
                 {word: `take place`, translation: `發生；舉行`, pos: `phrase`, category: `daily_life`, example: `The festival takes place every summer.`},
                 {word: `talkative`, translation: `健談的`, pos: `adjective`, category: `description`, example: `My uncle gets talkative after a beer.`},
@@ -2634,7 +2645,7 @@
                 {word: `postage`, translation: `郵費`, pos: `noun`, category: `toeic_office`, example: `Include the correct postage before mailing.`},
                 {word: `punctuality`, translation: `準時`, pos: `noun`, category: `toeic_office`, example: `My teacher cares a lot about punctuality.`},
                 {word: `schedule`, translation: `時間表`, pos: `noun`, category: `toeic_office`, example: `The project schedule was updated after the meeting.`},
-                {word: `shift`, translation: `輪班`, pos: `noun`, category: `toeic_office`, example: `The night shift starts at 10 PM.`},
+                {word: `shift`, translation: `輪班〔動〕移動；轉移`, pos: `noun`, category: `toeic_office`, example: `The night shift starts at 10 PM.`},
                 {word: `staff`, translation: `全體職員`, pos: `noun`, category: `toeic_office`, example: `All staff are required to attend the orientation.`},
                 {word: `strike`, translation: `罷工`, pos: `noun`, category: `toeic_office`, example: `The workers went on strike for better wages.`},
                 {word: `task`, translation: `工作、任務`, pos: `noun`, category: `toeic_office`, example: `Washing the dog is not an easy task.`},
@@ -3242,7 +3253,7 @@
                 {word: `facility`, translation: `設施`, pos: `noun`, category: `daily_life`, example: `The gym has great facilities.`},
                 {word: `factor`, translation: `因素`, pos: `noun`, category: `daily_life`, example: `Price is the most important factor for me.`},
                 {word: `factory`, translation: `工廠`, pos: `noun`, category: `daily_life`, example: `We visited a chocolate factory.`},
-                {word: `failure`, translation: `失敗`, pos: `noun`, category: `daily_life`, example: `Don't be afraid of failure.`},
+                {word: `failure`, translation: `失敗；故障`, pos: `noun`, category: `daily_life`, example: `Don't be afraid of failure.`},
                 {word: `familiarity`, translation: `熟悉`, pos: `noun`, category: `daily_life`, example: `I miss the familiarity of home.`},
                 {word: `farewell`, translation: `告別`, pos: `noun`, category: `daily_life`, example: `We threw a farewell party for Anna.`},
                 {word: `fast`, translation: `快的`, pos: `adjective`, category: `description`, example: `He is a fast runner.`},
@@ -3260,7 +3271,7 @@
                 {word: `fertility`, translation: `肥沃；生育力`, pos: `noun`, category: `daily_life`, example: `Worms improve the fertility of the soil.`},
                 {word: `fiber`, translation: `纖維`, pos: `noun`, category: `daily_life`, example: `Sweet potatoes are high in fiber.`},
                 {word: `field`, translation: `田野；場地；領域`, pos: `noun`, category: `daily_life`, example: `The cows are eating grass in the field.`},
-                {word: `film`, translation: `電影；底片`, pos: `noun`, category: `daily_life`, example: `What time does the film start?`},
+                {word: `film`, translation: `電影；底片〔動〕拍攝`, pos: `noun`, category: `daily_life`, example: `What time does the film start?`},
                 {word: `finalize`, translation: `最後確定`, pos: `verb`, category: `action`, example: `Let's finalize our travel plans tonight.`},
                 {word: `finance`, translation: `財務；金融`, pos: `noun`, category: `economy`, example: `My sister studies finance.`},
                 {word: `finish`, translation: `完成；結束`, pos: `verb`, category: `action`, example: `Finish your homework before you play.`},
@@ -3529,7 +3540,7 @@
                 {word: `landing`, translation: `降落`, pos: `noun`, category: `daily_life`, example: `The plane made an emergency landing.`},
                 {word: `landlord`, translation: `房東`, pos: `noun`, category: `daily_life`, example: `My landlord raised the rent.`},
                 {word: `large`, translation: `大的`, pos: `adjective`, category: `description`, example: `I'd like a large fries, please.`},
-                {word: `last`, translation: `持續；維持`, pos: `verb`, category: `action`, example: `The rain lasted all day.`},
+                {word: `last`, translation: `持續；維持〔形〕最後的；上一個的`, pos: `verb`, category: `action`, example: `The rain lasted all day.`},
                 {word: `lately`, translation: `近來；最近`, pos: `adverb`, category: `description`, example: `I haven't slept well lately.`},
                 {word: `latter`, translation: `後者的；後面的`, pos: `adjective`, category: `description`, example: `I like tea and coffee, but I prefer the latter.`},
                 {word: `laundry`, translation: `要洗的衣服；洗衣`, pos: `noun`, category: `daily_life`, example: `I do my laundry on Sundays.`},
@@ -3545,7 +3556,7 @@
                 {word: `leader`, translation: `領導者；隊長`, pos: `noun`, category: `daily_life`, example: `Who is the leader of your group?`},
                 {word: `leading`, translation: `主要的；領先的`, pos: `adjective`, category: `description`, example: `She plays the leading role in the movie.`},
                 {word: `leakage`, translation: `漏；洩漏`, pos: `noun`, category: `daily_life`, example: `We smelled gas and called about the leakage.`},
-                {word: `lean`, translation: `瘦的；精簡的`, pos: `adjective`, category: `action`, example: `I only eat lean meat.`},
+                {word: `lean`, translation: `瘦的；精簡的〔動〕倚靠`, pos: `adjective`, category: `action`, example: `I only eat lean meat.`},
                 {word: `learn`, translation: `學習；學會`, pos: `verb`, category: `action`, example: `I'm learning to swim.`},
                 {word: `least`, translation: `最小的；最少的`, pos: `adjective`, category: `description`, example: `This is the least expensive ticket.`},
                 {word: `leave`, translation: `離開；留下`, pos: `verb`, category: `action`, example: `Let's leave before it gets dark.`},
@@ -3672,8 +3683,8 @@
                 {word: `photographer`, translation: `攝影師`, pos: `noun`, category: `daily_life`, example: `We hired a photographer for our wedding.`},
                 {word: `pipeline`, translation: `管線`, pos: `noun`, category: `engineering`, example: `The pipeline carries water to the island.`},
                 {word: `placement`, translation: `放置；安置`, pos: `noun`, category: `daily_life`, example: `The placement of the mirror makes the room look bigger.`},
-                {word: `plant`, translation: `植物`, pos: `noun`, category: `nature`, example: `Don't forget to water the plant.`},
-                {word: `please`, translation: `取悅；使高興`, pos: `verb`, category: `action`, example: `You can't please everyone.`},
+                {word: `plant`, translation: `植物；工廠〔動〕種植`, pos: `noun`, category: `nature`, example: `Don't forget to water the plant.`},
+                {word: `please`, translation: `取悅；使高興〔副〕請`, pos: `verb`, category: `action`, example: `You can't please everyone.`},
                 {word: `polite`, translation: `有禮貌的`, pos: `adjective`, category: `description`, example: `Their children are very polite.`},
                 {word: `pollute`, translation: `汙染`, pos: `verb`, category: `action`, example: `Old scooters pollute the air.`},
                 {word: `pollution`, translation: `汙染`, pos: `noun`, category: `daily_life`, example: `Air pollution is bad today, so wear a mask.`},
@@ -3751,7 +3762,7 @@
                 {word: `recall`, translation: `回想；回憶`, pos: `verb`, category: `action`, example: `I can't recall where I parked.`},
                 {word: `recognize`, translation: `認出；認可`, pos: `verb`, category: `action`, example: `I didn't recognize you with short hair!`},
                 {word: `reconsider`, translation: `重新考慮`, pos: `verb`, category: `action`, example: `Please reconsider your decision.`},
-                {word: `record`, translation: `記錄；錄（音、影）`, pos: `verb`, category: `action`, example: `Can you record the show for me?`},
+                {word: `record`, translation: `記錄；錄（音、影）〔名〕紀錄`, pos: `verb`, category: `action`, example: `Can you record the show for me?`},
                 {word: `recovery`, translation: `恢復；康復`, pos: `noun`, category: `daily_life`, example: `We wish you a quick recovery.`},
                 {word: `recruitment`, translation: `招募`, pos: `noun`, category: `business`, example: `Recruitment for the school team starts today.`},
                 {word: `rectangle`, translation: `長方形`, pos: `noun`, category: `daily_life`, example: `Fold the paper into a rectangle.`},
@@ -4064,7 +4075,7 @@
                 {word: `blank`, translation: `空的；無內容的〔名〕空白；空白處〔動〕使模糊；刪去`, pos: `adjective`, category: `description`, example: `Fill in the blank spaces on the form.`},
                 {word: `bleak`, translation: `荒涼的；無遮蔽的`, pos: `adjective`, category: `description`, example: `The town looks bleak in winter.`},
                 {word: `blend`, translation: `使混雜；使交融〔名〕混雜；交融`, pos: `verb`, category: `action`, example: `Blend the fruit and milk until smooth.`},
-                {word: `block`, translation: `街區；積木；塊`, pos: `noun`, category: `daily_life`, example: `The post office is one block from here.`},
+                {word: `block`, translation: `街區；積木；塊〔動〕阻擋；堵住`, pos: `noun`, category: `daily_life`, example: `The post office is one block from here.`},
                 {word: `blunder`, translation: `大錯；失誤`, pos: `noun`, category: `action`, example: `Calling her by the wrong name was a terrible blunder.`},
                 {word: `blur`, translation: `使模糊不清；使朦朧〔名〕模糊`, pos: `verb`, category: `action`, example: `Tears blurred her eyes.`},
                 {word: `boil`, translation: `沸騰；烹煮`, pos: `verb`, category: `action`, example: `Boil the eggs for ten minutes.`},
@@ -4395,7 +4406,7 @@
                 {word: `frequently`, translation: `頻繁地`, pos: `adverb`, category: `description`, example: `I frequently forget people's names.`},
                 {word: `fuel`, translation: `燃料〔動〕加燃料；加油`, pos: `noun`, category: `daily_life`, example: `We stopped to buy fuel for the car.`},
                 {word: `fulfillment`, translation: `滿足感；實現`, pos: `noun`, category: `daily_life`, example: `Helping others gives me a sense of fulfillment.`},
-                {word: `function`, translation: `功能`, pos: `noun`, category: `daily_life`, example: `This watch has a sleep function.`},
+                {word: `function`, translation: `功能；函式`, pos: `noun`, category: `daily_life`, example: `This watch has a sleep function.`},
                 {word: `fundamental`, translation: `基本的；根本的`, pos: `adjective`, category: `emotion`, example: `Reading is a fundamental skill.`},
                 {word: `gamble`, translation: `冒險；賭博〔動〕賭博`, pos: `noun`, category: `daily_life`, example: `Moving to a new city was a gamble.`},
                 {word: `gather`, translation: `收集；召集〔名〕聚集；收穫量`, pos: `verb`, category: `action`, example: `We gathered around the campfire.`},
@@ -4449,7 +4460,7 @@
                 {word: `high`, translation: `高的`, pos: `adjective`, category: `description`, example: `The shelf is too high for me to reach.`},
                 {word: `hint`, translation: `暗示；提示`, pos: `noun`, category: `daily_life`, example: `Give me a hint!`},
                 {word: `hire`, translation: `僱用〔名〕租用；僱用`, pos: `verb`, category: `business`, example: `The café wants to hire two more waiters.`},
-                {word: `hold`, translation: `握住；舉辦`, pos: `verb`, category: `action`, example: `Hold my hand when we cross the street.`},
+                {word: `hold`, translation: `握住；舉辦；容納`, pos: `verb`, category: `action`, example: `Hold my hand when we cross the street.`},
                 {word: `hole`, translation: `洞`, pos: `noun`, category: `daily_life`, example: `There is a hole in my sock.`},
                 {word: `home`, translation: `家`, pos: `noun`, category: `daily_life`, example: `I left my umbrella at home.`},
                 {word: `hometown`, translation: `故鄉；家鄉`, pos: `noun`, category: `daily_life`, example: `My hometown is famous for its oysters.`},
@@ -4547,7 +4558,7 @@
                 {word: `invitation`, translation: `邀請；邀請函`, pos: `noun`, category: `daily_life`, example: `I received an invitation to their wedding.`},
                 {word: `invite`, translation: `邀請`, pos: `verb`, category: `action`, example: `We invited twenty people to the party.`},
                 {word: `involve`, translation: `牽涉；包含`, pos: `verb`, category: `action`, example: `My job involves a lot of walking.`},
-                {word: `issue`, translation: `問題；議題；（期刊）期`, pos: `noun`, category: `action`, example: `Climate change is a serious issue.`},
+                {word: `issue`, translation: `問題；議題；（期刊）期〔動〕發行；核發`, pos: `noun`, category: `action`, example: `Climate change is a serious issue.`},
                 {word: `itinerary`, translation: `旅程；路線〔形〕旅行的；旅程的`, pos: `noun`, category: `travel`, example: `Our itinerary includes two days in Kyoto.`},
                 {word: `jog`, translation: `慢跑〔名〕慢跑`, pos: `verb`, category: `daily_life`, example: `I jog in the park every morning.`},
                 {word: `judge`, translation: `審判；判決〔名〕法官；評判`, pos: `verb`, category: `action`, example: `Don't judge a book by its cover.`},
@@ -4880,7 +4891,7 @@
                 {word: `severe`, translation: `嚴重的；劇烈的`, pos: `adjective`, category: `description`, example: `He has a severe headache.`},
                 {word: `severely`, translation: `嚴重地；劇烈地`, pos: `adverb`, category: `description`, example: `The house was severely damaged by fire.`},
                 {word: `shape`, translation: `形狀`, pos: `noun`, category: `daily_life`, example: `The cookies are in the shape of stars.`},
-                {word: `share`, translation: `分享`, pos: `verb`, category: `economy`, example: `I share an apartment with two friends.`},
+                {word: `share`, translation: `分享；共用〔名〕股份`, pos: `verb`, category: `economy`, example: `I share an apartment with two friends.`},
                 {word: `sharp`, translation: `鋒利的；敏銳的`, pos: `adjective`, category: `description`, example: `Be careful with that sharp knife.`},
                 {word: `shelf`, translation: `架子`, pos: `noun`, category: `daily_life`, example: `Put the book back on the shelf.`},
                 {word: `ship`, translation: `船〔動〕運送`, pos: `noun`, category: `daily_life`, example: `The ship leaves the harbor at noon.`},
@@ -5146,7 +5157,7 @@
                 {word: `steal`, translation: `偷竊`, pos: `verb`, category: `action`, example: `Someone tried to steal my bike.`},
                 {word: `stir`, translation: `攪拌`, pos: `verb`, category: `action`, example: `Stir the soup until it is hot.`},
                 {word: `stop`, translation: `停止；阻止`, pos: `verb`, category: `action`, example: `The rain stopped an hour ago.`},
-                {word: `store`, translation: `儲存；存放`, pos: `verb`, category: `action`, example: `Store the rice in a dry place.`},
+                {word: `store`, translation: `儲存；存放〔名〕商店`, pos: `verb`, category: `action`, example: `Store the rice in a dry place.`},
                 {word: `stretch`, translation: `伸展；拉長`, pos: `verb`, category: `action`, example: `Stretch your legs before you run.`},
                 {word: `struggle`, translation: `掙扎；努力`, pos: `verb`, category: `action`, example: `He struggled to open the heavy door.`},
                 {word: `submit`, translation: `提交；繳交`, pos: `verb`, category: `action`, example: `Submit your homework by Friday.`},
@@ -5171,7 +5182,7 @@
                 {word: `think`, translation: `思考；認為`, pos: `verb`, category: `action`, example: `I think it will rain today.`},
                 {word: `threaten`, translation: `威脅`, pos: `verb`, category: `action`, example: `He threatened to call the police.`},
                 {word: `throw`, translation: `投；丟`, pos: `verb`, category: `action`, example: `Throw the ball to me.`},
-                {word: `tie`, translation: `綁；繫`, pos: `verb`, category: `action`, example: `Tie your shoes before you run.`},
+                {word: `tie`, translation: `綁；繫〔名〕領帶`, pos: `verb`, category: `action`, example: `Tie your shoes before you run.`},
                 {word: `touch`, translation: `觸碰；感動`, pos: `verb`, category: `action`, example: `Please don't touch the paintings.`},
                 {word: `trace`, translation: `追蹤；查出`, pos: `verb`, category: `action`, example: `The police traced the call.`},
                 {word: `transfer`, translation: `轉移；轉帳；轉乘`, pos: `verb`, category: `action`, example: `Transfer to the blue line at the next station.`},
@@ -5197,7 +5208,7 @@
                 {word: `wander`, translation: `漫步；閒逛`, pos: `verb`, category: `action`, example: `We wandered around the old town.`},
                 {word: `want`, translation: `想要`, pos: `verb`, category: `action`, example: `Do you want some tea?`},
                 {word: `warn`, translation: `警告；提醒`, pos: `verb`, category: `action`, example: `The sign warns people about falling rocks.`},
-                {word: `watch`, translation: `觀看；注意`, pos: `verb`, category: `action`, example: `We watched a movie last night.`},
+                {word: `watch`, translation: `觀看；注意〔名〕手錶`, pos: `verb`, category: `action`, example: `We watched a movie last night.`},
                 {word: `wear`, translation: `穿；戴`, pos: `verb`, category: `action`, example: `You should wear a jacket today.`},
                 {word: `weigh`, translation: `稱重；權衡`, pos: `verb`, category: `action`, example: `The baby weighs four kilograms.`},
                 {word: `whisper`, translation: `低聲說`, pos: `verb`, category: `action`, example: `She whispered a secret in my ear.`},
@@ -5292,7 +5303,7 @@
                 {word: `vacation`, translation: `假期`, pos: `noun`, category: `daily_life`, example: `We are planning our summer vacation.`},
                 {word: `vase`, translation: `花瓶`, pos: `noun`, category: `daily_life`, example: `She put the roses in a vase.`},
                 {word: `wall`, translation: `牆壁`, pos: `noun`, category: `daily_life`, example: `There is a clock on the wall.`},
-                {word: `water`, translation: `水`, pos: `noun`, category: `daily_life`, example: `Can I have a glass of water?`},
+                {word: `water`, translation: `水〔動〕澆水`, pos: `noun`, category: `daily_life`, example: `Can I have a glass of water?`},
                 {word: `window`, translation: `窗戶`, pos: `noun`, category: `daily_life`, example: `Please open the window.`},
                 {word: `winter`, translation: `冬天`, pos: `noun`, category: `daily_life`, example: `It rarely snows here in winter.`},
                 {word: `wire`, translation: `電線；金屬線`, pos: `noun`, category: `daily_life`, example: `Don't touch that broken wire.`},
@@ -5752,7 +5763,7 @@
                 {word: `technician`, translation: `技術員`, pos: `noun`, category: `engineering`, example: `A technician came to repair the printer.`},
                 {word: `rust`, translation: `鐵鏽`, pos: `noun`, category: `engineering`, example: `There is rust on the old bike.`},
                 {word: `overheat`, translation: `過熱`, pos: `verb`, category: `engineering`, example: `The engine may overheat on a hot day.`},
-                {word: `jam`, translation: `卡住；堵塞`, pos: `verb`, category: `engineering`, example: `Thick paper can jam the printer.`},
+                {word: `jam`, translation: `卡住；堵塞〔名〕果醬`, pos: `verb`, category: `engineering`, example: `Thick paper can jam the printer.`},
                 {word: `calibrate`, translation: `校正；校準`, pos: `verb`, category: `engineering`, example: `We calibrate the scale every month.`},
                 {word: `dismantle`, translation: `拆解；拆卸`, pos: `verb`, category: `engineering`, example: `They had to dismantle the machine to clean it.`},
                 {word: `tighten`, translation: `鎖緊；拉緊`, pos: `verb`, category: `engineering`, example: `Tighten the screws with your hand first.`},
@@ -6094,7 +6105,7 @@
                 {word: `mixture`, translation: `混合物`, pos: `noun`, category: `eng_materials`, example: `Pour the mixture into a pan.`},
                 {word: `synthetic`, translation: `合成的；人造的`, pos: `adjective`, category: `eng_materials`, example: `This shirt is made of synthetic fabric.`},
                 {word: `foam`, translation: `泡棉；泡沫`, pos: `noun`, category: `eng_materials`, example: `The box is filled with foam.`},
-                {word: `glass`, translation: `玻璃；玻璃杯`, pos: `noun`, category: `eng_materials`, example: `The table has a glass top.`},
+                {word: `glass`, translation: `玻璃；玻璃杯；（複數）眼鏡`, pos: `noun`, category: `eng_materials`, example: `The table has a glass top.`},
                 {word: `ore`, translation: `礦石`, pos: `noun`, category: `eng_materials`, example: `Iron ore is shipped from Australia.`},
                 {word: `wrench`, translation: `扳手`, pos: `noun`, category: `eng_tools`, example: `Pass me the wrench, please.`},
                 {word: `screwdriver`, translation: `螺絲起子`, pos: `noun`, category: `eng_tools`, example: `I need a small screwdriver for my glasses.`},
@@ -6745,7 +6756,7 @@
                 {word: `grade point average`, translation: `學業成績平均點數（GPA）`, pos: `noun`, category: `school_study`, example: `His grade point average is 3.8.`},
                 {word: `flunk`, translation: `不及格；當掉`, pos: `verb`, category: `school_study`, example: `I don’t want to flunk math.`},
                 {word: `retake`, translation: `重考；重修`, pos: `verb`, category: `school_study`, example: `You can retake the test next month.`},
-                {word: `score`, translation: `分數；成績`, pos: `noun`, category: `school_study`, example: `What was your score on the test?`},
+                {word: `score`, translation: `分數；成績〔動〕得分`, pos: `noun`, category: `school_study`, example: `What was your score on the test?`},
                 {word: `extra credit`, translation: `額外加分`, pos: `noun`, category: `school_study`, example: `I read another book for extra credit.`},
                 {word: `full marks`, translation: `滿分`, pos: `noun`, category: `school_study`, example: `She got full marks on the test.`},
                 {word: `rubric`, translation: `評分標準`, pos: `noun`, category: `school_study`, example: `Read the rubric before you start writing.`},
@@ -6813,7 +6824,7 @@
                 {word: `nucleus`, translation: `原子核；細胞核`, pos: `noun`, category: `school_science`, example: `The nucleus is at the center of the atom.`},
                 {word: `periodic table`, translation: `元素週期表`, pos: `noun`, category: `school_science`, example: `There is a periodic table on the wall.`},
                 {word: `mass`, translation: `質量；大量`, pos: `noun`, category: `school_science`, example: `Mass is not the same as weight.`},
-                {word: `force`, translation: `力；力量`, pos: `noun`, category: `school_science`, example: `The force pushed the box forward.`},
+                {word: `force`, translation: `力；力量〔動〕迫使`, pos: `noun`, category: `school_science`, example: `The force pushed the box forward.`},
                 {word: `kinetic energy`, translation: `動能`, pos: `noun`, category: `school_science`, example: `A moving car has kinetic energy.`},
                 {word: `potential energy`, translation: `位能`, pos: `noun`, category: `school_science`, example: `Water behind a dam has potential energy.`},
                 {word: `particle`, translation: `粒子；微粒`, pos: `noun`, category: `school_science`, example: `Dust particles float in the air.`},
@@ -6978,7 +6989,7 @@
                 {word: `hang up`, translation: `掛斷電話；掛起`, pos: `phrase`, category: `talk_home`, example: `Don’t hang up. I’m still talking.`},
                 {word: `take a photo`, translation: `拍照`, pos: `phrase`, category: `talk_home`, example: `Could you take a photo of us?`},
                 {word: `take a selfie`, translation: `自拍`, pos: `phrase`, category: `talk_home`, example: `Let’s take a selfie here!`},
-                {word: `put on`, translation: `穿上；戴上`, pos: `phrase`, category: `talk_home`, example: `Put on your coat. It’s cold.`},
+                {word: `put on`, translation: `穿上；戴上；擦上`, pos: `phrase`, category: `talk_home`, example: `Put on your coat. It’s cold.`},
                 {word: `take off`, translation: `脫下；起飛`, pos: `phrase`, category: `talk_home`, example: `Please take off your shoes.`},
                 {word: `turn up`, translation: `調高（音量）；出現`, pos: `phrase`, category: `talk_home`, example: `Turn up the music! I love this song.`},
                 {word: `plug in`, translation: `插上插頭`, pos: `phrase`, category: `talk_home`, example: `Plug in the fan, please.`},
@@ -7811,7 +7822,7 @@
                 {word: `notify`, translation: `通知`, pos: `verb`, category: `action`, example: `The app will notify you when the food is ready.`},
                 {word: `ask`, translation: `問；要求`, pos: `verb`, category: `action`, example: `Can I ask you a question?`},
                 {word: `put`, translation: `放`, pos: `verb`, category: `action`, example: `Put your bag on the chair.`},
-                {word: `show`, translation: `顯示；給…看`, pos: `verb`, category: `action`, example: `Show me your new phone.`},
+                {word: `show`, translation: `顯示；給…看〔名〕節目；表演`, pos: `verb`, category: `action`, example: `Show me your new phone.`},
                 {word: `contaminate`, translation: `汙染`, pos: `verb`, category: `action`, example: `Raw meat can contaminate the salad.`},
                 {word: `strengthen`, translation: `加強`, pos: `verb`, category: `action`, example: `Swimming strengthens your back.`},
                 {word: `put up`, translation: `搭建；張貼`, pos: `verb`, category: `action`, example: `We put up the Christmas tree together.`},
@@ -7866,7 +7877,7 @@
                 {word: `shut`, translation: `關上`, pos: `verb`, category: `action`, example: `Shut the window. It’s raining.`},
                 {word: `open`, translation: `打開〔形〕開著的`, pos: `verb`, category: `action`, example: `Can you open this jar for me?`},
                 {word: `scatter`, translation: `散落；撒`, pos: `verb`, category: `action`, example: `The kids scattered toys all over the floor.`},
-                {word: `follow`, translation: `跟隨`, pos: `verb`, category: `action`, example: `My dog follows me everywhere.`},
+                {word: `follow`, translation: `跟隨；遵守`, pos: `verb`, category: `action`, example: `My dog follows me everywhere.`},
                 {word: `escape`, translation: `逃跑`, pos: `verb`, category: `action`, example: `The hamster escaped from its cage.`},
                 {word: `flee`, translation: `逃離`, pos: `verb`, category: `action`, example: `People fled from the burning building.`},
                 {word: `run away`, translation: `逃跑`, pos: `verb`, category: `action`, example: `The cat will run away if you shout.`},
@@ -8018,7 +8029,7 @@
                 {word: `cookie`, translation: `餅乾`, pos: `noun`, category: `daily_life`, example: `Who ate the last cookie?`},
                 {word: `French fries`, translation: `薯條`, pos: `noun`, category: `daily_life`, example: `Can I get French fries with that?`},
                 {word: `chips`, translation: `洋芋片；（英）薯條`, pos: `noun`, category: `daily_life`, example: `I bought a bag of potato chips.`},
-                {word: `fall`, translation: `秋天〔動〕跌落`, pos: `noun`, category: `daily_life`, example: `The leaves turn red in fall.`},
+                {word: `fall`, translation: `秋天〔動〕跌落；落下`, pos: `noun`, category: `daily_life`, example: `The leaves turn red in fall.`},
                 {word: `autumn`, translation: `秋天`, pos: `noun`, category: `daily_life`, example: `Autumn is the best time to hike.`},
                 {word: `get-together`, translation: `聚會`, pos: `noun`, category: `daily_life`, example: `We’re having a small get-together on Sunday.`},
                 {word: `shock`, translation: `震驚`, pos: `noun`, category: `daily_life`, example: `The news came as a shock.`},
@@ -8033,7 +8044,7 @@
                 {word: `enough`, translation: `足夠的`, pos: `adjective`, category: `daily_life`, example: `Do we have enough chairs?`},
                 {word: `forest`, translation: `森林`, pos: `noun`, category: `nature`, example: `We got lost in the forest.`},
                 {word: `woods`, translation: `樹林`, pos: `noun`, category: `nature`, example: `They have a cabin in the woods.`},
-                {word: `rock`, translation: `岩石`, pos: `noun`, category: `nature`, example: `We sat on a big rock by the river.`},
+                {word: `rock`, translation: `岩石〔動〕搖動`, pos: `noun`, category: `nature`, example: `We sat on a big rock by the river.`},
                 {word: `ocean`, translation: `海洋`, pos: `noun`, category: `nature`, example: `I can hear the ocean from my room.`},
                 {word: `sea`, translation: `海`, pos: `noun`, category: `nature`, example: `We swam in the sea all afternoon.`},
                 {word: `coast`, translation: `海岸`, pos: `noun`, category: `nature`, example: `We drove along the east coast.`},
@@ -9359,7 +9370,7 @@
                 {word: `windshield wiper`, translation: `雨刷`, pos: `noun`, category: `travel`, example: `The windshield wiper makes a squeaky sound.`},
                 {word: `rearview mirror`, translation: `後照鏡（車內）`, pos: `noun`, category: `travel`, example: `Check your rearview mirror.`},
                 {word: `side mirror`, translation: `側後視鏡`, pos: `noun`, category: `travel`, example: `A scooter hit my side mirror.`},
-                {word: `tire`, translation: `輪胎`, pos: `noun`, category: `travel`, example: `The front tire is low on air.`},
+                {word: `tire`, translation: `輪胎〔動〕使疲累`, pos: `noun`, category: `travel`, example: `The front tire is low on air.`},
                 {word: `spare tire`, translation: `備胎`, pos: `noun`, category: `travel`, example: `Is there a spare tire in the trunk?`},
                 {word: `flat tire`, translation: `爆胎`, pos: `noun`, category: `travel`, example: `We got a flat tire on the way.`},
                 {word: `seat`, translation: `座位`, pos: `noun`, category: `travel`, example: `Is this seat taken?`},
@@ -11802,7 +11813,7 @@
 
             // Flashcard Logic
             document.getElementById(`flashcard`).onclick = (e) => {
-                if (e.target.closest(`#card-pronounce`)) return;
+                if (e.target.closest(`#card-pronounce, #card-example`)) return;
                 const card = document.getElementById(`flashcard`);
                 card.classList.toggle(`flipped`);
                 // Track studied words when card is flipped to back
@@ -11820,7 +11831,9 @@
             };
 
             document.getElementById(`nextBtn`).onclick = () => {
-                nextCard();
+                // 從例句點進來的字只是查看，返回時不算背過
+                if (state.trail.length) leaveLearning();
+                else nextCard();
             };
 
             document.getElementById(`prevBtn`).onclick = () => {
@@ -12329,9 +12342,11 @@
         }).observe(document.getElementById(`plotToday`));
 
         // Feature: Flashcards
-        function openCards(list, stage = null, startAt = 0) {
+        // trail：從例句一路點過來的卡片，最後一筆就是要返回的地方
+        function openCards(list, stage = null, startAt = 0, trail = []) {
             state.learningList = list;
             state.stage = stage;
+            state.trail = trail;
             state.currentWordIdx = startAt;
             renderFlashcard();
             showView(`learning`);
@@ -12348,6 +12363,10 @@
             openCards((fresh.length ? fresh : shuffled).slice(0, STAGE_SIZE));
         }
         function leaveLearning() {
+            if (state.trail.length) {
+                goBackOnTrail();
+                return;
+            }
             if (state.stage && wordsOf(state.stage.category).length > STAGE_SIZE) openStages(state.stage.category);
             else showView(`home`);
         }
@@ -12359,7 +12378,7 @@
                 return;
             }
             if (state.stage) saveStage({ pos: 0, done: true });
-            showToast(state.stage ? `完成第 ${state.stage.index + 1} 關` : `這組單字背完了`);
+            if (!state.trail.length) showToast(state.stage ? `完成第 ${state.stage.index + 1} 關` : `這組單字背完了`);
             leaveLearning();
         }
         function rateCard(rating) {
@@ -12371,7 +12390,9 @@
             [`hard`, `ok`, `easy`].forEach(r => {
                 document.getElementById(`rate-${r}`).textContent = daysText(nextInterval(word, r));
             });
-            document.getElementById(`leaveLearningLabel`).textContent =
+            const from = state.trail[state.trail.length - 1];
+            document.getElementById(`nextBtn`).textContent = !from ? `下一個` : from.bookTab ? `回單字本` : `回上一張`;
+            document.getElementById(`leaveLearningLabel`).textContent = from ? (from.bookTab ? `返回單字本` : `回上一張`) :
                 state.stage && wordsOf(state.stage.category).length > STAGE_SIZE ? `返回關卡` : `返回首頁`;
             if (state.stage) saveStage({ pos: state.currentWordIdx });
         }
@@ -12401,6 +12422,69 @@
         }
 
         
+        // Feature: 例句單字連結
+        // linkForms：例句裡的寫法 → 字卡（空字串表示不連結）；linkFixes：個別例句的例外，例如 left 是「左邊」還是「離開」
+        const linkForms = new Map(Object.entries({"rented":"rent","costs":"cost","broken":"break","replaced":"replace","jobs":"job","bought":"buy","built":"build","needs":"need","roads":"road","trains":"train","used":"use","wires":"wire","takes":"take","hours":"hour","opens":"open","gave":"give","maps":"map","makes":"make","moving":"move","left":"leave","caused":"cause","finishing":"finish","trying":"try","animals":"animal","environments":"environment","bags":"bag","made a mistake":"make a mistake","decided":"decide","saved":"save","affiliated":"affiliate","found":"find","booked":"book","flights":"flight","becomes":"become","serves":"serve","levels":"level","drinks":"drink","taking":"take","photos":"photo","cooking":"cook","skills":"skill","wants":"want","spent":"spend","likes":"like","came":"come","years":"year","visited":"visit","annoys":"annoy","waited":"wait","results":"result","crying":"cry","people":"person／people","go on":"","restaurants":"restaurant","guards":"guard","stood":"stand","aroused":"arouse","made":"make","took":"take","assisted":"assist","relaxing":"relax","passed":"pass","driving":"drive","attended":"attend","attracts":"attract","customers":"customer","signed":"sign","copies":"copy","teachers":"teacher","degrees":"degree","closes":"close","eggs":"egg","ordered":"order","filled":"fill","shopping":"shop","sailed":"sail","turns into":"turn into","berries":"berry","started":"start","on earth":"","taken":"take","cherry blossoms":"cherry blossom","beautifully":"beautiful","trees":"tree","crossed":"cross","broke out":"break out","broke":"break","pictures":"picture","be":"","ate":"eat","got a refund":"get a refund","tried":"try","stayed home":"stay home","working":"work","came off":"come off","learning":"learn","fell asleep":"fall asleep","giraffes":"giraffe","greeted":"greet","onions":"onion","wore":"wear","collects":"collect","comic books":"comic book","changed":"change","won":"win","neighbors":"neighbor","rules":"rule","overslept":"oversleep","missed the bus":"miss the bus","helped":"help","conversed":"converse","cheaper":"cheap","boxes":"box","handed out":"hand out","blankets":"blanket","lost":"lose","ran out of":"run out of","got":"get","arrived":"arrive","days":"day","worked":"work","went hiking":"go hiking","books":"book","walking":"walk","helps":"help","children":"child","glasses":"glass","kids":"kid","gifts":"gift","flowers":"flower","headaches":"headache","called":"call","lights":"light","ideas":"idea","told":"tell","jokes":"joke","equipped":"equip","choices":"choice","liked":"like","paintings":"painting","ghosts":"ghost","heights":"height","eyes":"eye","looks":"look","horror movies":"horror movie","followers":"follower","friends":"friend","brothers":"brother","founded":"found","holidays":"holiday","taking care of":"take care of","grandmother’s":"grandmother","grew up":"grow up","saw":"","gave away":"give away","toys":"toy","governed":"govern","wrote":"write","children’s":"child","asked":"ask","baked":"bake","grandparents":"grandparent","went through":"go through","minutes":"minute","stayed":"stay","cats":"cat","mice":"mouse","cried":"cry","taught":"teach","saving money":"save money","smells":"smell","instructions":"instruction","noodles":"noodle","felt":"feel","moved":"move","keeps":"keep","kicks off":"kick off","kicks":"kick","limitations":"limitation","teenagers":"teenager","dogs":"dog","finished":"finish","observed":"observe","wears":"wear","occasions":"occasion","vegetables":"vegetable","grown":"grow","out of":"","mistakes":"mistake","overtook":"overtake","sisters":"sister","waited for":"wait for","teaching":"teach","fell":"fall","growing":"grow","gave a speech":"give a speech","students":"student","exams":"exam","stopped":"stop","kept":"keep","showed":"show","shoes":"shoe","raised":"raise","uses":"use","smoking":"smoke","made a reservation":"make a reservation","resigned":"resign","wanted":"want","works":"work","cookies":"cookie","shaves":"shave","hats":"hat","tomatoes":"tomato","feeds":"feed","smiles":"smile","feels":"feel","crowds":"crowd","supports":"support","learned":"learn","poured":"pour","pancakes":"pancake","lit":"light","candles":"candle","departed":"depart","going out":"go out","raining":"rain","turned the tide":"turn the tide","turned":"turn","showed up":"show up","sells":"sell","kinds":"kind","dishes":"dish","planted":"plant","caught":"catch","effects":"effect","hiked":"hike","watching":"watch","being":"","kilometers":"kilometer","announced":"announce","arrangements":"arrangement","told a joke":"tell a joke","laughed at":"laugh at","fell off":"fall off","drums":"drum","hands":"hand","hiding":"hide","sleeping":"sleep","bookstores":"bookstore","bicycles":"bicycle","celebrated":"celebrate","locked":"lock","parking":"park","shows":"show","dresses":"dress","stamps":"stamp","countries":"country","chose":"choose","card games":"card game","composed":"compose","getting":"get","consists":"consist","hotel’s":"hotel","grilled":"grill","paid":"pay","creates":"create","differences":"difference","decorated":"decorate","sales":"sale","cakes":"cake","displayed":"display","loves":"love","rang":"ring","cleans":"clean","plates":"plate","emphasizes":"emphasize","manners":"manner","enclosed":"enclose","windows":"window","closed":"close","established":"establish","expands":"expand","sounds":"sound","dripping":"drip","keys":"key","furnished":"furnish","gained":"gain","get in":"","classmates":"classmate","grows":"grow","baking":"bake","became":"become","moved out":"move out","sports":"sport","plants":"plant","seats":"seat","rains":"rain","sandwiches":"sandwich","arts":"art","monitors":"monitor","narrowed down":"narrow down","narrowed":"narrow","hotels":"hotel","flew":"fly","cheapest":"cheap","packed":"pack","painted":"paint","talking":"talk","peers":"peer","kindest":"kind","person":"person／people","a piece of cake":"","tallest":"tall","grades":"grade","pets":"pet","listens to":"listen to","sleep in":"","preparing":"prepare","cows":"cow","movies":"movie","grew":"grow","realized":"realize","picked up":"pick up","requires":"require","players":"player","senior citizens":"senior citizen","shining":"shine","signed up":"sign up","smiled":"smile","slowly":"slow","starts":"start","rolled":"roll","takes place":"take place","gets":"get","includes":"include","failed":"fail","showing":"show","upgraded":"upgrade","travelers":"traveler","voted":"vote","tickets":"ticket","plans":"plan","welcomed":"welcome","pandas":"panda","lied":"lie","believed":"believe","representing":"represent","talks about":"talk about","breaks":"break","buying":"buy","pilots":"pilot","thanks":"thank","drivers":"driver","takes up":"take up","shareholders":"shareholder","hired":"hire","parts":"part","clients":"client","warmly":"warm","directors":"director","approved":"approve","ran":"run","reviewed":"review","moved in":"move in","fixed":"fix","scheduled":"schedule","manager’s":"manager","meetings":"meeting","presented":"present","oversees":"oversee","operations":"operation","taller":"tall","visiting":"visit","higher":"high","expected":"expect","cups":"cup","reports":"report","logs":"log","completed":"complete","forms":"form","separates":"separate","rooms":"room","cares":"care","updated":"update","wages":"wage","washing":"wash","connected":"connect","employees":"employee","printed":"print","resources":"resource","managers":"manager","authorized":"authorize","expenses":"expense","improved":"improve","offered":"offer","benefits":"benefit","appointed":"appoint","candidates":"candidate","issued":"issue","training":"train","hires":"hire","increased":"increase","conducted":"conduct","promoted":"promote","actively":"active","recruiting":"recruit","roles":"role","adjusted":"adjust","pays":"pay","returning":"return","contributes":"contribute","employee’s":"employee","went up":"go up","letters":"letter","finalized":"finalize","expanded":"expand","markets":"market","cutbacks":"cutback","affected":"affect","departments":"department","holds":"hold","backed":"back","startup’s":"startup","created":"create","largest":"large","firms":"firm","reached":"reach","proposed":"propose","prospects":"prospect","company’s":"company","depends on":"depend on","aims":"aim","checked":"check","bonds":"bond","hosted":"host","paid off":"pay off","assets":"asset","recorded":"record","prices":"price","endorsed":"endorse","organizations":"organization","taxes":"tax","submitted":"submit","receipts":"receipt","affects":"affect","exceeded":"exceed","expectations":"expectation","charged":"charge","stock prices":"stock price","applies":"apply","offices":"office","parties":"party","followed":"follow","debited":"debit","saves":"save","reduced":"reduce","received":"receive","units":"unit","disrupted":"disrupt","tariffs":"tariff","imposed":"impose","imported":"import","purchases":"purchase","adjourned":"adjourn","talks":"talk","drew":"draw","held":"hold","convinced":"convince","supporting":"support","demands":"demand","negotiations":"negotiation","arose":"arise","persuaded":"persuade","postponed":"postpone","abandoned":"abandon","abolished":"abolish","stories":"story","studies":"study","accelerated":"accelerate","throws":"throw","accused":"accuse","eating":"eat","climbing":"climb","using":"use","nurses":"nurse","kittens":"kitten","faced":"face","classes":"class","happened":"happen","rubbing":"rub","leaned":"lean","improves":"improve","fields":"field","formed":"form","allowed":"allow","amended":"amend","amused":"amuse","breathing":"breathe","breaking":"break","appeared":"appear","applauded":"applaud","landed":"land","appliances":"appliance","appraised":"appraise","arranged":"arrange","ascended":"ascend","asserted":"assert","assigned":"assign","assumed":"assume","coming":"come","averted":"avert","teeth":"tooth","awaits":"await","banished":"banish","fans":"fan","burned":"burn","begins":"begin","beginners":"beginner","problems":"problem","stole":"steal","highest":"high","gave birth":"give birth","tastes":"taste","bleeds":"bleed","waiting":"wait","boasts":"boast","hurts":"hurt","bombarded":"bombard","ads":"ad","sleeps":"sleep","mosquitoes":"mosquito","drank":"drink","palm trees":"palm tree","bounced":"bounce","brackets":"bracket","scratched":"scratch","bricks":"brick","talked":"talk","brightens":"brighten","nails":"nail","tabs":"tab","mountains":"mountain","hung up":"hang up","calling":"call","spilled":"spill","strangers":"stranger","certifies":"certify","circumstances":"circumstance","applied":"apply","voting":"vote","claims":"claim","scooters":"scooter","collided":"collide","officer":"police officer","commanded":"command","commuters":"commuter","compelled":"compel","compensated":"compensate","asked for":"ask for","complains":"complain","things":"thing","gives":"give","computes":"compute","concluded":"conclude","signs":"sign","seconds":"second","rained":"rain","shorter":"short","showers":"shower","air conditioners":"air conditioner","consumers":"consumer","nuts":"nut","lacks":"lack","ruined":"ruin","owes":"owe","creditors":"creditor","criticizes":"criticize","fades":"fade","owls":"owl","dealings":"dealing","knows":"know","smarter":"smart","watched":"watch","dolphins":"dolphin","decreases":"decrease","deduced":"deduce","deemed":"deem","traveling":"travel","deepened":"deepen","babies":"baby","deflected":"deflect","changing":"change","got lost":"get lost","denied":"deny","delayed":"delay","worries":"worry","depicts":"depict","fishing":"fish","destroyed":"destroy","kept a diary":"keep a diary","personalities":"personality","finding":"find","treated":"treat","disappeared":"disappear","discovered":"discover","batteries":"battery","dissipated":"dissipate","came out":"come out","twins":"twin","night markets":"night market","snacks":"snack","farmers":"farmer","diverted":"divert","dominates":"dominate","stayed up late":"stay up late","drifted":"drift","seated":"seat","making":"make","ejected":"eject","elected":"elect","went out":"go out","devices":"device","eliminated":"eliminate","embraced":"embrace","emits":"emit","puts":"put","employs":"employ","lions":"lion","people’s":"person／people","enlisted":"enlist","entrusted":"entrust","pieces":"piece","fought":"fight","talked about":"talk about","evaded":"evade","holding":"hold","winner":"win","evokes":"evoke","memories":"memory","evolved":"evolve","examined":"examine","excites":"excite","expelled":"expel","fighting":"fight","exploded":"explode","exploring":"explore","fabricated":"fabricate","facilities":"facility","threw":"throw","runner":"run","reviews":"review","cities":"city","cooked":"cook","worms":"worm","sweet potatoes":"sweet potato","facing":"face","joined":"join","leaves":"leave","fluctuates":"fluctuate","teaches":"teach","owners":"owner","buses":"bus","noises":"noise","studied":"study","fulfilled":"fulfill","pyramids":"pyramid","sold":"sell","solar panels":"solar panel","germs":"germ","glanced":"glance","returned":"return","stars":"star","swans":"swan","granted":"grant","wishes":"wish","strawberries":"strawberry","grinned":"grin","floors":"floor","guests":"guest","guidelines":"guideline","yelling at":"yell at","biting":"bite","peanuts":"peanut","lungs":"lung","healed":"heal","jumped":"jump","hindered":"hinder","thanked":"thank","city’s":"city","treats":"treat","idolizes":"idolize","ignited":"ignite","ignored":"ignore","messages":"message","advised":"advise","drinking":"drink","drugs":"drug","villages":"village","butterflies":"butterfly","illuminated":"illuminate","illustrates":"illustrate","illustrations":"illustration","parrots":"parrot","fallen":"fall","impeded":"impede","implying":"imply","lying":"lie","one day":"","cooked dinner":"cook dinner","causes":"cause","centuries":"century","heating":"heat","incinerates":"incinerate","student loans":"student loan","indicates":"indicate","began":"begin","older":"old","traffic jams":"traffic jam","looks like":"look like","inflicted":"inflict","tourists":"tourist","dangers":"danger","initiated":"initiate","cleaned":"clean","insisted":"insist","paying for":"pay for","paid for":"pay for","installments":"installment","respected":"respect","known":"know","intensified":"intensify","getting married":"get married","walls":"wall","bleeding":"bleed","translated":"translate","hobbies":"hobby","invented":"invent","friend’s":"friend","itemizes":"itemize","mops the floor":"mop the floor","joints":"joint","asking for":"ask for","notes":"note","laid":"lay","fries":"french fries","lasted":"last","slept":"sleep","filed":"file","hens":"hen","layers":"layer","leads to":"lead to","smelled":"smell","legalized":"legalize","cheaply":"cheap","accepts":"accept","items":"item","weekends":"weekend","tiring":"tire","selling":"sell","opened":"open","measurements":"measurement","meals":"meal","looking for":"look for","had a cold":"have a cold","arrested":"arrest","mobilized":"mobilize","volunteers":"volunteer","monetized":"monetize","drawings":"drawing","narrates":"narrate","whales":"whale","nominated":"nominate","awards":"award","looked":"look","wore off":"wear off","studying":"study","earthquakes":"earthquake","studying abroad":"study abroad","organizing":"organize","originated":"originate","tries":"try","outmaneuvered":"outmaneuver","outsmarted":"outsmart","vacations":"vacation","cooks":"cook","penalized":"penalize","pushing":"push","band’s":"band","periodicals":"periodical","agreed":"agree","questions":"question","carries":"carry","pondered":"ponder","possesses":"possess","loses":"lose","allergies":"allergy","colors":"color","pretended":"pretend","asking":"ask","prevails":"prevail","brushing your teeth":"brush your teeth","prevents":"prevent","cavities":"cavity","principles":"principle","sleep over":"","prohibited":"prohibit","novels":"novel","prolonged":"prolong","protects":"protect","offers":"offer","purifies":"purify","qualified":"qualify","ranks":"rank","dyeing":"dye","rebounded":"rebound","parked":"park","reflects":"reflect","refurbished":"refurbish","refuses":"refuse","reinforced":"reinforce","is afraid of":"be afraid of","asks":"ask","relocated":"relocate","rendered":"render","resembles":"resemble","president’s":"president","retains":"retain","lessons":"lesson","took up":"take up","retrieved":"retrieve","neighbor’s":"neighbor","revised":"revise","clearer":"clear","revolves":"revolve","dancers":"dancer","go through":"","fastest":"fast","waved":"wave","finds":"find","deals":"deal","cracked":"crack","hearing":"hear","felt like":"feel like","employed":"employ","buttons":"button","signifies":"signify","simulates":"simulate","flying":"fly","ran a simulation":"run a simulation","smaller":"small","aging":"age","soliciting":"solicit","specializes":"specialize","clouds":"cloud","absorbs":"absorb","mangoes":"mango","wheelchairs":"wheelchair","matching":"match","accompanied":"accompany","accumulates":"accumulate","shelves":"shelf","blocked":"block","acting":"act","mobile games":"mobile game","adorned":"adorn","rights":"right","affirmed":"affirm","went for a walk":"go for a walk","allured":"allure","shoppers":"shopper","walked":"walk","houses":"house","apprehended":"apprehend","approached":"approach","names":"name","emails":"email","video games":"video game","assessed":"assess","assured":"assure","attained":"attain","attributes":"attribute","records":"record","learner":"learn","podcasts":"podcast","picking":"pick","backfired":"backfire","fares":"fare","contains":"contain","tempered":"temper","baffled":"baffle","released":"release","gets up":"get up","went bankrupt":"go bankrupt","feet":"foot","swung":"swing","battled":"battle","year’s":"year","champions":"champion","went straight":"go straight","chances":"chance","rings":"ring","sets":"set","cameras":"camera","knees":"knee","bottles":"bottle","falling apart":"fall apart","cells":"cell","spaces":"space","tears":"tear","blurred":"blur","buried":"bury","boycotted":"boycott","braked":"brake","spoke up":"speak up","shouted":"shout","doctors":"doctor","treating":"treat","stairs":"stair","boxer":"boxing","sandcastles":"sandcastle","canceled":"cancel","capitalized":"capitalize","carrying":"carry","bananas":"banana","categorizes":"categorize","catered":"cater","climbed":"climb","artists":"artist","collaborated":"collaborate","comforted":"comfort","earns":"earn","visitors":"visitor","museum’s":"museum","comprises":"comprise","compromised":"compromise","asked a question":"ask a question","spending":"spend","constraints":"constraint","forced":"force","owns":"own","ovens":"oven","microwaves":"microwave","invited":"invite","lifting":"lift","beams":"beam","crashed":"crash","ways":"way","cruised":"cruise","giving":"give","red envelopes":"red envelope","newspapers":"newspaper","got up":"get up","headlights":"headlight","dazzled":"dazzle","decelerated":"decelerate","doctor’s":"doctor","scored":"score","declined":"decline","defeated":"defeat","defied":"defy","stepped on":"step on","screamed":"scream","smartphones":"smartphone","led to":"lead to","booths":"booth","designed":"design","baby’s":"baby","devised":"devise","failing":"fail","passengers":"passenger","dismissed":"dismiss","dispenses":"dispense","downsized":"downsize","changes":"change","rises":"rise","getting better":"get better","criticized":"criticize","faces":"face","emerged":"emerge","patients":"patient","heroes":"hero","enables":"enable","enriches":"enrich","enrolled":"enroll","entitles":"entitle","escorted":"escort","oldest":"old","promised":"promise","excels":"excel","excludes":"exclude","members":"member","executed":"execute","perfectly":"perfect","nearest":"near","expires":"expire","faltered":"falter","fascinated":"fascinate","accidents":"accident","monkeys":"monkey","ferried":"ferry","speaks":"speak","towels":"towel","foreign languages":"foreign language","country’s":"country","runs":"run","spoke":"speak","passes":"pass","helping":"help","gathered":"gather","thieves":"thief","heard":"hear","grasped":"grasp","included":"include","lists":"list","fired":"fire","hacked":"hack","boats":"boat","eats":"eat","exercises":"exercise","gained weight":"gain weight","waiters":"waiter","oysters":"oyster","beats":"beat","machines":"machine","restaurant’s":"restaurant","comes":"come","inclined":"incline","calls":"call","mixed up":"mix up","published":"publish","loved":"love","inhabitants":"inhabitant","injected":"inject","instances":"instance","instructed":"instruct","invested":"invest","involves":"involve","elephants":"elephant","kicked":"kick","dinosaurs":"dinosaur","planned":"plan","kidneys":"kidney","apples":"apple","stopping":"stop","lagged":"lag","lamented":"lament","languished":"languish","launched":"launch","handed":"hand","leaped":"leap","paying back":"pay back","wove":"weave","prefers":"prefer","manufactures":"manufacture","curtains":"curtain","mended":"mend","torn":"tear","carried":"carry","keeping":"keep","makes a mistake":"make a mistake","motivates":"motivate","nags":"nag","opening":"open","escaped":"escape","suffered":"suffer","negotiated":"negotiate","interests":"interest","nutrients":"nutrient","seat belts":"seat belt","makes friends":"make friends","easily":"easy","outgunned":"outgun","hid":"hide","starting":"start","risks":"risk","planning":"plan","sewed":"sew","perceived":"perceive","pitched":"pitch","rugs":"rug","paying":"pay","for good":"","eaten":"eat","colds":"cold","managed":"manage","rewarding":"reward","took a test":"take a test","provides":"provide","punished":"punish","qualifications":"qualification","publishes":"publish","stored":"store","picked":"pick","chosen":"choose","recovering":"recover","regulates":"regulate","rehearsed":"rehearse","rejected":"reject","remarked":"remark","hot springs":"hot spring","replied":"reply","requested":"request","handed in":"hand in","resolved":"resolve","revealed":"reveal","rivals":"rival","rushed":"rush","sacrifices":"sacrifice","saddens":"sadden","cages":"cage","salvaged":"salvage","flooded":"flood","sighed":"sigh","scanned":"scan","scrutinized":"scrutinize","errors":"error","connects":"connect","searched":"search","segments":"segment","yesterday’s":"yesterday","damaged":"damage","orders":"order","skimmed":"skim","slashed":"slash","slipped":"slip","remembers":"remember","slid":"slide","slumped":"slump","soared":"soar","beans":"bean","travels":"travel","cooking dinner":"cook dinner","bedrooms":"bedroom","softer":"soft","swept":"sweep","stops":"stop","freshly":"fresh","coughing":"cough","tissues":"tissue","stood up":"stand up","symptoms":"symptom","oranges":"orange","faster":"fast","lined up":"line up","brand names":"brand name","coworkers":"coworker","ironed":"iron","wearing":"wear","knocked down":"knock down","freezes":"freeze","degrees celsius":"degree celsius","cousins":"cousin","relatives":"relative","waters":"water","goes to bed":"go to bed","cartoons":"cartoon","turned off":"turn off","notifications":"notification","listening to":"listen to","spends":"spend","uploaded":"upload","dressed":"dress","exercising":"exercise","turn to":"","drops off":"drop off","ran out":"run out","took a nap":"take a nap","walks the dog":"walk the dog","walks":"walk","mother’s":"mother","registered":"register","working from home":"work from home","taxpayers":"taxpayer","legs":"leg","struggled":"struggle","suffers":"suffer","surrendered":"surrender","suspended":"suspend","teasing":"tease","threatened":"threaten","traced":"trace","transformed":"transform","transmitted":"transmit","trapped":"trap","unpacked":"unpack","urged":"urge","vanished":"vanish","violates":"violate","wandered":"wander","warns":"warn","falling":"fall","rocks":"rock","weighs":"weigh","kilograms":"kilogram","whispered":"whisper","winds":"wind","crossing the street":"cross the street","boots":"boot","slices":"slice","got on":"get on","homes":"home","spiders":"spider","playing with":"play with","roses":"rose","snows":"snow","went swimming":"go swimming","waves":"wave","taking a test":"take a test","habits":"habit","survivors":"survivor","mooncakes":"mooncake","victims":"victim","swimmer":"swim","passports":"passport","welcomes":"welcome","trainees":"trainee","work on":"","stockpiled":"stockpile","charges":"charge","wholesale prices":"wholesale price","measured":"measure","adding":"add","follows":"follow","tracking":"track","removes":"remove","settling":"settle","slamming":"slam","decibels":"decibel","comes out":"come out","turning on":"turn on","sensors":"sensor","estimates":"estimate","adjusts":"adjust","hardest":"hard","angles":"angle","easier":"easy","paths":"path","ignores":"ignore","measures":"measure","turns":"turn","places":"place","controls":"control","hits":"hit","locks":"lock","turns off":"turn off","loops":"loop","rice cookers":"rice cooker","added":"add","means":"mean","airplanes":"airplane","computers":"computer","stays":"stay","proved":"prove","moves":"move","brought":"bring","filmed":"film","got stuck":"get stuck","cleaning":"clean","harder":"hard","wheels":"wheel","license plates":"license plate","scratches":"scratch","thinks":"think","processing":"process","quieter":"quiet","linear guides":"linear guide","guides":"guide","lifts":"lift","bees":"bee","lets":"let","knew":"know","checks":"check","tested":"test","materials":"material","pulls":"pull","arms":"arm","happens":"happen","temperatures":"temperature","engineering":"engineer","pushes":"push","today’s":"today","absorber":"absorb","leaks":"leak","shakes":"shake","stronger":"strong","spinning":"spin","dries":"dry","weaker":"weak","finer":"fine","elevators":"elevator","gloves":"glove","cutting":"cut","bolts":"bolt","explains":"explain","blocks":"block","cools":"cool","lowers":"lower","planes":"plane","wings":"wing","covered":"cover","vaporizes":"vaporize","condenses":"condense","ears":"ear","bodies":"body","falls":"fall","cooling":"cool","fits":"fit","lifted":"lift","gears":"gear","worn":"wear","reduces":"reduce","produces":"produce","leaking":"leak","heats":"heat","melts":"melt","screws":"screw","exchanger":"exchange","joins":"join","shafts":"shaft","fails":"fail","limits":"limit","stores":"store","billions":"billion","transistors":"transistor","soldering":"solder","electrons":"electron","gains":"gain","video calls":"video call","picks up":"pick up","switches":"switch","blew":"blow","watts":"watt","volts":"volt","electric shocks":"electric shock","values":"value","alternating":"alternate","cuts":"cut","molding":"mold","packing":"pack","tests":"test","barcodes":"barcode","paints":"paint","suits":"suit","recycled":"recycle","saves money":"save money","printing":"print","step in":"","cleared":"clear","retaining":"retain","holds back":"hold back","laws":"law","factories":"factory","sorts":"sort","numbers":"number","fixing":"fix","files":"file","make it":"","appears":"appear","computing":"compute","safer":"safe","balancer":"balance","shares":"share","patterns":"pattern","operating":"operate","user":"use","lasts":"last","tires":"tire","speeds up":"speed up","rubber bands":"rubber band","melting":"melt","bridges":"bridge","gaps":"gap","burning":"burn","shipped":"ship","shaped":"shape","boards":"board","millimeters":"millimeter","borrowed":"borrow","centimeters":"centimeter","cutter":"cut","toes":"toe","firefighters":"firefighter","warning":"warn","goes wrong":"go wrong","extinguisher":"extinguish","burns":"burn","saving":"save","airports":"airport","climber":"climb","aids":"aid","smoother":"smooth","analyzer":"analyze","memorized":"memorize","explained":"explain","louder":"loud","larger":"large","readings":"reading","repeating":"repeat","resistors":"resistor","divider":"divide","laptops":"laptop","watches":"watch","integrated":"integrate","programming":"program","floating":"float","pointers":"pointer","linked":"link","functions":"function","edited":"edit","tells a story":"tell a story","solved":"solve","writing":"write","professors":"professor","papers":"paper","related":"relate","matches":"match","opinions":"opinion","interviews":"interview","statistically":"statistical","draws":"draw","contents":"content","accepted":"accept","running out of":"run out of","singer’s":"singer","brings":"bring","helper":"help","applying":"apply","makes money":"make money","skipped":"skip","wines":"wine","squared":"square","roots":"root","vectors":"vector","axes":"axis","earth’s":"earth","mirrors":"mirror","ions":"ion","balloons":"balloon","cramps":"cramp","thermometers":"thermometer","dissolves":"dissolve","chromosomes":"chromosome","genes":"gene","cat’s":"cat","sharks":"shark","slower":"slow","comes back":"come back","made a wish":"make a wish","astronauts":"astronaut","caves":"cave","shapes":"shape","engineers":"engineer","buildings":"building","mixed":"mix","majors":"major","got a job":"get a job","collected":"collect","tells":"tell","are afraid of":"be afraid of","speaking":"speak","objects":"object","programmers":"programmer","volcanoes":"volcano","relations":"relation","leads":"lead","answered":"answer","graded":"grade","came back":"come back","do over":"","dates":"date","coding":"code","goes up":"go up","professor’s":"professor","skips class":"skip class","skips":"skip","make up":"","bachelor’s":"bachelor","midterms":"midterm","covers":"cover","chapters":"chapter","multiple-choice questions":"multiple-choice question","person’s":"person／people","sources":"source","shared":"share","pulled an all-nighter":"pull an all-nighter","marks":"mark","builds":"build","thinking":"think","solving":"solve","answers":"answer","scores":"score","rows":"row","columns":"column","right angles":"right angle","butterfly’s":"butterfly","atoms":"atom","pushed":"push","particles":"particle","milliliters":"milliliter","lightest":"light","up to":"","makes sense":"make sense","breaks a promise":"break a promise","are you kidding":"are you kidding?","fell down":"fall down","after you":"","coffees":"coffee","fed":"feed","alarms":"alarm","hang up":"","cooks dinner":"cook dinner","go for":"","surfs the internet":"surf the internet","surfs":"surf","directions":"direction","looking":"look","interested":"interest","sooner":"soon","fried":"fry","brother’s":"brother","bugs":"bug","keeping a secret":"keep a secret","rents":"rent","quadrupled":"quadruple","raising":"raise","triplets":"triplet","panels":"panel","activities":"activity","centered":"center","groceries":"grocery","buys":"buy","spices":"spice","preceded":"precede","in hot water":"","tunnels":"tunnel","intervened":"intervene","transplanted":"transplant","airlines":"airline","overcharged":"overcharge","buffets":"buffet","overestimated":"overestimate","outperforms":"outperform","discontinued":"discontinue","waking up":"wake up","disobeys":"disobey","displaced":"displace","miscalculated":"miscalculate","misleads":"mislead","misspelled":"misspell","contradicts":"contradict","entangled":"entangle","trends":"trend","pigeons":"pigeon","commemorates":"commemorate","peacefully":"peaceful","permeated":"permeate","persists":"persist","pervades":"pervade","united":"unite","malfunctions":"malfunction","subtitles":"subtitle","intervals":"interval","actor’s":"actor","microbes":"microbe","shook":"shake","meant":"mean","nonsmokers":"nonsmoker","gates":"gate","blueberries":"blueberry","steals":"steal","forefathers":"forefather","birthdays":"birthday","typhoons":"typhoon","hiker":"hike","electrolytes":"electrolyte","boils":"boil","gigabytes":"gigabyte","child’s":"child","ran away":"run away","slammed":"slam","enjoys":"enjoy","grumbles":"grumble","whines":"whine","moaning":"moan","weddings":"wedding","sobbing":"sob","giggled":"giggle","chuckled":"chuckle","adores":"adore","grandchildren":"grandchild","getting up":"get up","detests":"detest","doing the laundry":"do the laundry","takes care of":"take care of","folding":"fold","octopuses":"octopus","crows":"crow","ants":"ant","insects":"insect","mannered":"manner","refused":"refuse","cactuses":"cactus","dumplings":"dumpling","fashioned":"fashion","shops":"shop","clocks":"clock","fingers":"finger","cheeks":"cheek","woke up":"wake up","tied":"tie","ringing":"ring","sneezed":"sneeze","took a taxi":"take a taxi","owing":"owe","lemons":"lemon","manipulates":"manipulate","enticed":"entice","settled":"settle","dumped":"dump","bumped":"bump","devotes":"devote","squirrels":"squirrel","portrays":"portray","gleamed":"gleam","symbolizes":"symbolize","sacked":"sack","diminished":"diminish","modified":"modify","consented":"consent","obliged":"oblige","tricked":"trick","proclaims":"proclaim","wrecked":"wreck","contributed":"contribute","wavered":"waver","obstructed":"obstruct","hampered":"hamper","strengthens":"strengthen","consoled":"console","conquered":"conquer","murmured":"murmur","gazed":"gaze","glimpsed":"glimpse","strolled":"stroll","hopped":"hop","dined":"dine","sipped":"sip","gulped":"gulp","nibbled":"nibble","dozed":"doze","naps":"nap","scrubbed":"scrub","vends":"vend","robbed":"rob","tugged":"tug","smashed":"smash","ripped":"rip","scattered":"scatter","fled":"flee","tying":"tie","ceased":"cease","spun":"spin","vibrates":"vibrate","swings":"swing","radios":"radio","regained":"regain","cares for":"care for","scolded":"scold","staying up late":"stay up late","praised":"praise","doubts":"doubt","vows":"vow","chatted":"chat","digits":"digit","lizard’s":"lizard","portions":"portion","patrons":"patron","consequences":"consequence","pupils":"pupil","pals":"pal","enemies":"enemy","youngsters":"youngster","drapes":"drape","worst":"bad","coats":"coat","refreshments":"refreshment","served":"serve","reads":"read","swam":"swim","drove":"drive","sank":"sink","speeding":"speed","barking":"bark","tacos":"taco","dips":"dip","lychees":"lychee","dried":"dry","picks":"pick","peeled":"peel","sweeter":"sweet","soybeans":"soybean","turnips":"turnip","ducks":"duck","steamed":"steam","hearts":"heart","sardines":"sardine","whipped":"whip","condensed":"condense","toasted":"toast","bubbles":"bubble","grabbed":"grab","warms":"warm","cheeseburgers":"cheeseburger","fell apart":"fall apart","scrambled":"scramble","boiled":"boil","mashed":"mash","potatoes":"potato","almonds":"almond","tarts":"tart","waffles":"waffle","chewing":"chew","hates":"hate","spoons":"spoon","cubes":"cube","ruins":"ruin","calories":"calorie","bottoms":"bottom","dining":"dine","tripped":"trip","barks":"bark","washed":"wash","hottest":"hot","purifier":"purify","cleaners":"cleaner","ironing":"iron","shrank":"shrink","frying":"fry","opener":"open","measuring":"measure","peaches":"peach","shaving":"shave","clipper":"clip","pulled out":"pull out","needles":"needle","owned":"own","knocked over":"knock over","watering":"water","played with":"play with","chores":"chore","vending":"vend","coins":"coin","trunks":"trunk","flops":"flop","heels":"heel","takes off":"take off","knitted":"knit","pulled":"pull","shirts":"shirt","lost weight":"lose weight","sleeved":"sleeve","comics":"comic","jumping":"jump","gums":"gum","cracking":"crack","knuckles":"knuckle","hips":"hip","thighs":"thigh","squats":"squat","twisted":"twist","standing":"stand","touched":"touch","beating":"beat","damages":"damage","dog’s":"dog","bites":"bite","sprained":"sprain","vomited":"vomit","poisoning":"poison","fainted":"faint","worse":"bad","removed":"remove","pills":"pill","yawning":"yawn","prescribed":"prescribe","fell out":"fall out","puppies":"puppy","races":"race","cherries":"cherry","feeling sleepy":"feel sleepy","vitamins":"vitamin","craved":"crave","pickles":"pickle","balanced":"balance","stay in":"","dramas":"drama","clears":"clear","snores":"snore","hiccups":"hiccup","burped":"burp","winked":"wink","frowned":"frown","shrugged":"shrug","walked away":"walk away","clapped":"clap","limping":"limp","stumbled":"stumble","waiting for":"wait for","in-laws":"in-law","waving":"wave","clowns":"clown","made fun of":"make fun of","folded":"fold","everyone’s":"everyone","sweeping":"sweep","napkins":"napkin","cafés":"café","retirees":"retiree","dressed up":"dress up","smallest":"small","staying home":"stay home","greets":"greet","eater":"eat","slipper":"slippers","behaved":"behave","growled":"growl","broke up":"break up","popping":"pop","squeaks":"squeak","chased":"chase","circled":"circle","said hello":"say hello","stands":"stand","crackers":"cracker","licked":"lick","sprayed":"spray","floats":"float","stung":"sting","rested":"rest","lion’s":"lion","hamster’s":"hamster","meows":"meow","growls":"growl","purrs":"purr","skilled":"skill","orchids":"orchid","blooms":"bloom","stones":"stone","swallowed":"swallow","turtles":"turtle","crosses":"cross","bats":"bat","chasing":"chase","hides":"hide","tore":"tear","warming":"warm","statues":"statue","heated":"heat","reaches":"reach","horses":"horse","pears":"pear","tasted":"taste","penguins":"penguin","warmer":"warm","disappears":"disappear","flown":"fly","rescued":"rescue","got married":"get married","turned over":"turn over","women":"woman","decker":"deck","drives":"drive","fit in":"","blocking":"block","charging":"charge","electric cars":"electric car","driver’s":"driver","steering":"steer","hitchhiked":"hitchhike","got into":"get into","visits":"visit","took a photo":"take a photo","haunted":"haunt","camped":"camp","backs down":"back down","backs":"back","nicely":"nice","aunt’s":"aunt","details":"detail","locked out":"lock out","photo albums":"photo album","passed away":"pass away","mothers":"mother","recipes":"recipe","sleeves":"sleeve","invitations":"invitation","stands up for":"stand up for","gets lost":"get lost","filling out":"fill out","thumbs":"thumb","got home":"get home","bars":"bar","scenes":"scene","changed my mind":"change my mind","chefs":"chef","corners":"corner","laughed":"laugh","followed suit":"follow suit","ages":"age","trips":"trip","finals":"final","looked for":"look for","conclusions":"conclusion","promises":"promise","improving":"improve","makes a living":"make a living","traveled":"travel","wins":"win","pulling":"pull","talking about":"talk about","yawned":"yawn","takes sides":"take sides","merrier":"merry","flies":"fly","bullying":"bully","pours":"pour","pigs":"pig","winning":"win","shaking hands":"shake hands","stuffed":"stuff","popped":"pop","tricks":"trick","supposed":"suppose","handicrafts":"handicraft","coloring":"color","colored":"color","posts":"post","hot dogs":"hot dog","went viral":"go viral","streaming":"stream","spoilers":"spoiler","villain’s":"villain","falls asleep":"fall asleep","robots":"robot","adults":"adult","laughing":"laugh","strings":"string","regretted":"regret","hums":"hum","chewed":"chew","used up":"use up","comments":"comment","understands":"understand","caps":"cap","barked":"bark","hunting":"hunt","making coffee":"make coffee","typos":"typo","tasting":"taste","made money":"make money","checking":"check","manages":"manage","moving out":"move out","terms":"term","conditions":"condition","rafting":"raft","getter":"get","scratching":"scratch","pumpkins":"pumpkin","continues":"continue","feeling":"feel","bosses":"boss","interns":"intern","storms":"storm","sweaters":"sweater","rulers":"ruler","lips":"lip","trucks":"truck","chickens":"chicken","burnt":"burn","puzzles":"puzzle","peacocks":"peacock","judges":"judge","tables":"table","sons":"son","parks":"park","enjoyed":"enjoy","joking":"joke","folds":"fold","emojis":"emoji","waits":"wait","reminds":"remind","believes":"believe","vans":"van","motorcycles":"motorcycle","sensed":"sense","daughter’s":"daughter","gets home":"get home","medals":"medal","guessed":"guess","ruining":"ruin","moths":"moth","avoids":"avoid","came true":"come true","wasting":"waste","plugged":"plug","dyes":"dye","cockroaches":"cockroach","shoulders":"shoulder","cheered up":"cheer up","poisoned":"poison","streets":"street","hills":"hill","stepping on":"step on","otters":"otter","wishing":"wish","fooled":"fool","turned out":"turn out","figures":"figure","pays for":"pay for","brakes":"brake","logging":"log","memorizing":"memorize","name tags":"name tag","threaded":"thread","speakers":"speaker","saturdays":"saturday","reporters":"reporter","air conditioning":"air conditioner","busiest":"busy","bathrooms":"bathroom","magazines":"magazine","tried on":"try on","rice dumplings":"rice dumpling","father’s":"father","fools":"fool","goes out":"go out","recognized":"recognize","washes":"wash","claps":"clap","compared":"compare","had fun":"have fun","hated":"hate","outdoors":"outdoor","got off":"get off","gave up":"give up","lab mates":"lab mate"}));
+        const linkFixes = {"advancement@action":{"lives":"life"},"biography@society":{"jobs":""},"dreadful@daily_life":{"stayed in":"stay in"},"stock@toeic_finance":{"rose":"rise"},"actual@description":{"thought":"think"},"calling@daily_life":{"calling":"calling"},"endanger@action":{"lives":"life"},"outer@description":{"leaves":"leaf"},"boot@daily_life":{"left":""},"innovator@daily_life":{"jobs":""},"seam@daily_life":{"bent":"bend"},"toothpaste@daily_home":{"out of":"out of"},"station@daily_life":{"walk away":""},"lubricant@engineering":{"moving":"moving"},"yield rate@manufacturing":{"rose":"rise"},"tunnel@eng_civil":{"went through":""},"artificial intelligence@eng_software":{"lives":"life"},"data analysis@eng_software":{"is good at":"be good at"},"pliers@eng_tools":{"bent":"bend"},"saw@eng_tools":{"saw":"saw"},"moving average@eng_signal":{"moving":"moving"},"percentage point@school_math":{"rose":"rise"},"dynamics@school_course":{"moving":"moving"},"kinetic energy@school_science":{"moving":"moving"},"It’s up to you@talk_social":{"up to":"up to"},"After you@talk_social":{"after you":"after you"},"I’m broke@talk_social":{"broke":"broke"},"sleep in@talk_home":{"sleep in":"sleep in"},"hang up@talk_home":{"hang up":"hang up"},"turn left@talk_out":{"left":""},"get used to@talk_useful":{"used to":""},"composed@emotion":{"composed":"composed"},"little@description":{"a little":""},"celebrated@description":{"celebrated":"celebrated"},"right-handed@description":{"left":""},"put up with@action":{"put up":""},"make up@action":{"make up":"make up"},"gaze@action":{"lay":"lie"},"go on@action":{"go on":"go on"},"fall@daily_life":{"leaves":"leaf"},"ground beef@food":{"ground":"grind"},"soy sauce@food":{"out of":"out of"},"beer@food":{"had a cold":""},"eyelid@daily_bodycare":{"left":""},"lip@daily_bodycare":{"bit":"bite"},"wrist@daily_bodycare":{"left":""},"intensive care@daily_bodycare":{"care for":""},"devil@daily_people":{"a little":""},"charming@daily_traits":{"stayed in":"stay in"},"touched@daily_traits":{"touched":"touched"},"moved@daily_traits":{"moved":"moved"},"moving@daily_traits":{"moving":"moving"},"mane@daily_animals":{"leaves":"leaf"},"cat litter@daily_animals":{"out of":"out of"},"gulf@nature":{"moving":"moving"},"southwest@nature":{"moving":"moving"},"customs officer@travel":{"officer":""},"taillight@travel":{"left":""},"haunted house@travel":{"ran out of":""},"do over@talk_verbs":{"do over":"do over"},"fit in@talk_verbs":{"fit in":"fit in"},"get in@talk_verbs":{"get in":"get in"},"go through@talk_verbs":{"go through":"go through"},"make it@talk_verbs":{"make it":"make it"},"sleep over@talk_verbs":{"sleep over":"sleep over"},"stay in@talk_verbs":{"stay in":"stay in"},"step in@talk_verbs":{"step in":"step in"},"turn to@talk_verbs":{"turn to":"turn to"},"work on@talk_verbs":{"work on":"work on"},"a piece of cake@talk_idioms":{"a piece of cake":"a piece of cake"},"for good@talk_idioms":{"for good":"for good"},"get out of hand@talk_idioms":{"get out":""},"get to the point@talk_idioms":{"get to":""},"go with the flow@talk_idioms":{"go with":""},"in hot water@talk_idioms":{"in hot water":"in hot water"},"on earth@talk_idioms":{"on earth":"on earth"},"once upon a time@talk_idioms":{"a little":""},"out of nowhere@talk_idioms":{"ran out of":""},"see the light@talk_idioms":{"one day":"one day"},"gold medal@daily_sports":{"thought":"think"},"swipe@daily_digital":{"left":""},"starry@nature":{"lay":"lie"},"job security@office_life":{"good job":""},"steer@daily_verbs":{"left":""},"whirl@daily_verbs":{"leaves":"leaf"},"band saw@eng_mech":{"saw":"saw"},"spring couplets@daily_events":{"put up":""},"out of@talk_basic":{"out of":"out of"},"up to@talk_basic":{"up to":"up to"},"one day@talk_basic":{"one day":"one day"},"on the left@talk_basic":{"left":""}};
+        const cardKey = text => text.toLowerCase().replace(/'/g, `’`);
+        const cardByKey = new Map();
+        db.words.forEach(w => { if (!cardByKey.has(cardKey(w.word))) cardByKey.set(cardKey(w.word), w); });
+
+        function linkedCard(text, wordObj) {
+            const key = cardKey(text);
+            const fix = linkFixes[`${wordObj.word}@${wordObj.category}`];
+            const card = cardByKey.get(fix?.[key] ?? linkForms.get(key) ?? key);
+            return card && card.word !== wordObj.word ? card : null;
+        }
+        // 先找片語再找單字，所以 ran out of 會連到 run out of，不會拆成三個字
+        function exampleHtml(wordObj) {
+            const text = wordObj.example || ``;
+            const parts = [...text.matchAll(/[A-Za-zÀ-ÿ0-9]+(?:[’'][A-Za-z]+)*/g)].map(m => ({ from: m.index, to: m.index + m[0].length }));
+            let html = ``, done = 0;
+            for (let i = 0; i < parts.length; i++) {
+                let joined = 1;
+                while (joined < 7 && i + joined < parts.length && /^[ -]$/.test(text.slice(parts[i + joined - 1].to, parts[i + joined].from))) joined++;
+                for (let n = joined; n > 0; n--) {
+                    const { to } = parts[i + n - 1];
+                    const piece = text.slice(parts[i].from, to);
+                    const card = linkedCard(piece, wordObj);
+                    if (!card) continue;
+                    html += `${text.slice(done, parts[i].from)}<a href="#" class="ex-link" data-card="${card.word}">${piece}</a>`;
+                    done = to;
+                    i += n - 1;
+                    break;
+                }
+            }
+            return html + text.slice(done);
+        }
+        // 直接翻到背面看意思，和自己翻卡片一樣會記到「已讀單字」
+        function openFromExample(word) {
+            const from = state.view === `favorites`
+                ? { bookTab: document.querySelector(`#view-favorites [aria-selected="true"]`).id.slice(4), scroll: window.scrollY }
+                : { list: state.learningList, stage: state.stage, index: state.currentWordIdx };
+            openCards([wordByName.get(word)], null, 0, state.view === `learning` ? [...state.trail, from] : [from]);
+            document.getElementById(`flashcard`).click();
+        }
+        function goBackOnTrail() {
+            const trail = state.trail.slice(0, -1);
+            const from = state.trail[state.trail.length - 1];
+            if (from.bookTab) {
+                showView(`favorites`);
+                filterFavorites(from.bookTab);
+                window.scrollTo(0, from.scroll);
+                return;
+            }
+            openCards(from.list, from.stage, from.index, trail);
+            document.getElementById(`flashcard`).click();
+        }
+        document.addEventListener(`click`, e => {
+            const link = e.target.closest(`[data-card]`);
+            if (!link) return;
+            e.preventDefault();
+            e.stopPropagation();
+            openFromExample(link.dataset.card);
+        }, true);
+
         const posNames = { noun: `名詞`, verb: `動詞`, adjective: `形容詞`, adverb: `副詞`, phrase: `片語`,
                            conjunction: `連接詞`, preposition: `介系詞`, auxiliary: `助動詞`, pronoun: `代名詞` };
         // 12 個字母以內的字排成一行，更長的片語看最長的那個字；m、w 和全形符號比較寬
@@ -12426,7 +12510,7 @@
             setText(`card-back-word`, word);
             setText(`card-back-pos`, posNames[wordObj.pos] || wordObj.pos);
             setText(`card-translation`, translation).classList.toggle(`long`, translation.length > 10);
-            setText(`card-example`, wordObj.example);
+            document.getElementById(`card-example`).innerHTML = exampleHtml(wordObj);
             setText(`card-example-zh`, getExampleZH(word, wordObj.category));
             const group = db.synonyms.find(g => g.words.includes(word));
             document.getElementById(`card-synonyms-wrap`).classList.toggle(`hidden`, !group);
@@ -12551,7 +12635,7 @@
 
         // 兩個單字的中文意思是否重疊（避免測驗出現兩個正確答案）
         function meaningsOf(w) {
-            return w.translation.split(/[；;，、,／/（）()\s]+/).map(s => s.replace(/[的地]$/, ``)).filter(s => /[\u4e00-\u9fff]/.test(s));
+            return w.translation.split(/[；;，、,／/（）()\s]+|〔.〕/).map(s => s.replace(/[的地]$/, ``)).filter(s => /[\u4e00-\u9fff]/.test(s));
         }
         function sharesMeaning(a, b) {
             if (a.word === b.word) return true;
@@ -12737,7 +12821,7 @@
                         <div>
                             <h4 lang="en">${item.word}</h4>
                             <p>${item.translation}</p>
-                            <p lang="en">${item.example || ``}</p>
+                            <p lang="en">${exampleHtml(item)}</p>
                         </div>
                         <div>${type === `fav` ? `` : heart(item)}${type === `studied` ? `` : remove(item)}</div>
                     </li>`).join(``)}</ul>`;
