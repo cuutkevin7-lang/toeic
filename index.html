@@ -701,6 +701,27 @@
         .sr b + span { text-align: right; }
         .sr span:last-child { grid-column: 1 / -1; }
         .sr p { padding: .875rem 1rem; color: var(--hm-soft); }
+        #accountBtn.is-in { color: var(--hm-blue); }
+        #accountBtn.is-off { color: var(--hm-orange); }
+        #accountBar {
+            max-width: 68rem;
+            margin: .75rem auto 0;
+            padding: 1.25rem 0 .75rem;
+            border-top: 1px solid var(--hm-line);
+            color: var(--hm-ink);
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        }
+        #accountBar h2 { font-size: 1.125rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+        #accountBar p { max-width: 38rem; margin-top: .25rem; color: var(--hm-soft); line-height: 1.7; }
+        #accountBar p:empty { display: none; }
+        #accountBar p.bad { color: var(--hm-red); }
+        #accountBar .hm-actions { margin-top: 1rem; }
+        #accountBar .hm-actions:empty { display: none; }
+        #accountBar a.hm-btn { display: inline-flex; align-items: center; justify-content: center; }
+        @media (min-width: 768px) {
+            #accountBar:not(.hidden) { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+            #accountBar .hm-actions { flex: none; margin-top: 0; }
+        }
         .toast {
             position: fixed;
             left: 50%;
@@ -742,9 +763,12 @@
                 <button data-nav="synonyms" onclick="navTo('synonyms')">同義字</button>
                 <button data-nav="book" onclick="navTo('book')">單字本</button>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-1 sm:gap-4">
                 <button id="searchBtn" aria-label="搜尋單字" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors" onclick="toggleSearch()">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+                <button id="accountBtn" aria-label="登入同步" aria-expanded="false" class="hidden p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors" onclick="toggleAccount()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                 </button>
                 <button id="themeToggle" aria-label="切換深色模式" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors">
                     <svg id="sunIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
@@ -757,6 +781,8 @@
             <input type="text" id="searchInput" aria-label="搜尋單字" placeholder="輸入英文或中文">
             <div id="searchResults" class="sr"></div>
         </div>
+        <!-- 登入和同步 -->
+        <div id="accountBar" class="hidden"></div>
     </nav>
 
     <main class="max-w-6xl mx-auto p-4 md:p-8">
@@ -13151,7 +13177,7 @@
                         const studied = JSON.parse(localStorage.getItem(`toeic_studied`) || `[]`);
                         if (!studied.includes(wordObj.word)) {
                             studied.push(wordObj.word);
-                            localStorage.setItem(`toeic_studied`, JSON.stringify(studied));
+                            saveRecord(`toeic_studied`, JSON.stringify(studied));
                         }
                     }
                 }
@@ -13194,6 +13220,8 @@
         // View Router
         function showView(viewId) {
             state.view = viewId;
+            document.getElementById(`accountBar`).classList.add(`hidden`);
+            document.getElementById(`accountBtn`).setAttribute(`aria-expanded`, `false`);
             document.querySelectorAll(`.view`).forEach(v => v.classList.add(`hidden`));
             document.getElementById(`view-${viewId}`).classList.remove(`hidden`);
             
@@ -13229,7 +13257,7 @@
                 words.push(word);
                 state.progress++;
             }
-            localStorage.setItem(`toeic_progress_words`, JSON.stringify({ date: today, words }));
+            saveRecord(`toeic_progress_words`, JSON.stringify({ date: today, words }));
             localStorage.setItem(`toeic_progress`, state.progress);
             localStorage.setItem(`toeic_progress_date`, today);
             updateProgress();
@@ -13349,7 +13377,7 @@
                 prevIv: !rec ? 0 : sameDay ? rec.prevIv : rec.iv,
                 prevLast: !rec ? today : sameDay ? rec.prevLast : rec.last
             };
-            localStorage.setItem(`toeic_srs`, JSON.stringify(srs));
+            saveRecord(`toeic_srs`, JSON.stringify(srs), word);
         }
         function dueWords() {
             const today = dayNumber();
@@ -13396,8 +13424,8 @@
         function saveStage(changes) {
             const key = `${state.stage.category}#${state.stage.index}`;
             stageProgress[key] = { pos: 0, done: false, ...stageProgress[key], ...changes };
-            localStorage.setItem(`toeic_stages`, JSON.stringify(stageProgress));
-            localStorage.setItem(`toeic_last_stage`, key);
+            saveRecord(`toeic_stages`, JSON.stringify(stageProgress), key);
+            saveRecord(`toeic_last_stage`, key, `last`);
         }
         function stagesOf(category) {
             const words = wordsOf(category);
@@ -13888,7 +13916,7 @@
             } else {
                 state.favorites.push(wordObj);
             }
-            localStorage.setItem(`toeic_fav`, JSON.stringify(state.favorites));
+            saveRecord(`toeic_fav`, JSON.stringify(state.favorites));
             renderFlashcard();
         }
 
@@ -13943,7 +13971,7 @@
             const at = quizSeen.indexOf(word);
             if (at > -1) quizSeen.splice(at, 1);
             quizSeen.push(word);
-            localStorage.setItem(`toeic_quiz_seen`, JSON.stringify(quizSeen));
+            saveRecord(`toeic_quiz_seen`, JSON.stringify(quizSeen), word);
         }
         // 沒考過的先出，再來是最久以前考的，所以全部考過一輪之前不會重複
         function pickForQuiz(words, count) {
@@ -14150,7 +14178,7 @@
                 // Record error
                 if (!state.errors.some(e => e.word === current.word)) {
                     state.errors.push(current);
-                    localStorage.setItem(`toeic_err`, JSON.stringify(state.errors));
+                    saveRecord(`toeic_err`, JSON.stringify(state.errors));
                 }
                 document.getElementById(`audioWrong`).play();
             }
@@ -14304,7 +14332,7 @@
 
         function clearStudied() {
             if (!confirm(`確定要清除所有已讀紀錄嗎？`)) return;
-            localStorage.removeItem(`toeic_studied`);
+            saveRecord(`toeic_studied`, null);
             filterFavorites(`studied`);
         }
 
@@ -14313,7 +14341,7 @@
             if (!wordObj) return;
             if (!state.favorites.some(f => f.word === word)) {
                 state.favorites.push(wordObj);
-                localStorage.setItem(`toeic_fav`, JSON.stringify(state.favorites));
+                saveRecord(`toeic_fav`, JSON.stringify(state.favorites));
             }
             filterFavorites(`studied`);
         }
@@ -14323,7 +14351,7 @@
             if (!errWord) return;
             if (!state.favorites.some(f => f.word === word)) {
                 state.favorites.push(errWord);
-                localStorage.setItem(`toeic_fav`, JSON.stringify(state.favorites));
+                saveRecord(`toeic_fav`, JSON.stringify(state.favorites));
             }
             filterFavorites(`err`);
         }
@@ -14336,7 +14364,7 @@
                     added++;
                 }
             });
-            localStorage.setItem(`toeic_fav`, JSON.stringify(state.favorites));
+            saveRecord(`toeic_fav`, JSON.stringify(state.favorites));
             filterFavorites(`err`);
             if (added > 0) {
                 showToast(`已將 ${added} 個錯題加入收藏`);
@@ -14346,10 +14374,10 @@
         function removeListItem(word, type) {
             if (type === `fav`) {
                 state.favorites = state.favorites.filter(f => f.word !== word);
-                localStorage.setItem(`toeic_fav`, JSON.stringify(state.favorites));
+                saveRecord(`toeic_fav`, JSON.stringify(state.favorites));
             } else {
                 state.errors = state.errors.filter(e => e.word !== word);
-                localStorage.setItem(`toeic_err`, JSON.stringify(state.errors));
+                saveRecord(`toeic_err`, JSON.stringify(state.errors));
             }
             filterFavorites(type);
         }
@@ -14357,6 +14385,8 @@
         function toggleSearch() {
             const bar = document.getElementById(`searchBar`);
             bar.classList.toggle(`hidden`);
+            document.getElementById(`accountBar`).classList.add(`hidden`);
+            document.getElementById(`accountBtn`).setAttribute(`aria-expanded`, `false`);
             if (!bar.classList.contains(`hidden`)) {
                 document.getElementById(`searchInput`).focus();
             }
@@ -14389,8 +14419,352 @@
             window.speechSynthesis.speak(msg);
         }
 
+        const firebaseConfig = {"apiKey":"AIzaSyA7l_JiiBZUCPiN4RxDYUZgb9kkG6OZVdY","authDomain":"xiaozhuang-toeic.firebaseapp.com","projectId":"xiaozhuang-toeic","storageBucket":"xiaozhuang-toeic.firebasestorage.app","messagingSenderId":"1070713701270","appId":"1:1070713701270:web:323e7ccffb5b64c2a613b7"};
+        const SYNC_SDK = `https://www.gstatic.com/firebasejs/13.5.1/firebase-`;
+        // Feature: 多裝置同步
+        // 每一類記錄另外存一份 toeic_sync_* = { 單字: [改動時間, 內容] }，內容 0 代表已刪除。
+        // 兩台裝置合併時逐筆比對，留較新的那一筆，所以不會整包互相蓋掉，刪掉的字也不會跑回來。
+        const wordList = (key, name) => ({
+            removable: true,
+            read: () => state[name].map(w => [w.word, w.category || 1]),
+            write(entries) {
+                state[name] = entries.map(([word, category]) => {
+                    const first = wordByName.get(word);
+                    return !first || first.category === category ? first
+                        : db.words.find(w => w.word === word && w.category === category) || first;
+                }).filter(Boolean);
+                localStorage.setItem(key, JSON.stringify(state[name]));
+            }
+        });
+        const emptyOut = record => Object.keys(record).forEach(key => delete record[key]);
+        const syncParts = {
+            fav: wordList(`toeic_fav`, `favorites`),
+            err: wordList(`toeic_err`, `errors`),
+            studied: {
+                removable: true,
+                read: () => JSON.parse(localStorage.getItem(`toeic_studied`) || `[]`).map(word => [word, 1]),
+                write: entries => localStorage.setItem(`toeic_studied`, JSON.stringify(entries.map(([word]) => word)))
+            },
+            srs: {
+                // 登入前的評分只知道是哪一天，用那一天開始的時間來比
+                since: ([, last]) => last * 86400000 - 50400000,
+                read: () => Object.entries(srs).map(([word, r]) => [word, [r.iv, r.last, r.due, r.prevIv, r.prevLast]]),
+                write(entries) {
+                    emptyOut(srs);
+                    entries.forEach(([word, [iv, last, due, prevIv, prevLast]]) => { srs[word] = { iv, last, due, prevIv, prevLast }; });
+                    localStorage.setItem(`toeic_srs`, JSON.stringify(srs));
+                }
+            },
+            stages: {
+                // 登入前的關卡進度沒有時間，記成 0，合併時留背得比較多的
+                since: () => 0,
+                read() {
+                    const last = localStorage.getItem(`toeic_last_stage`);
+                    return [...Object.entries(stageProgress).map(([key, s]) => [key, [s.pos, s.done ? 1 : 0]]), ...(last ? [[`last`, last]] : [])];
+                },
+                write(entries) {
+                    emptyOut(stageProgress);
+                    localStorage.removeItem(`toeic_last_stage`);
+                    entries.forEach(([key, value]) => {
+                        if (key === `last`) localStorage.setItem(`toeic_last_stage`, value);
+                        else stageProgress[key] = { pos: value[0], done: !!value[1] };
+                    });
+                    localStorage.setItem(`toeic_stages`, JSON.stringify(stageProgress));
+                }
+            },
+            seen: {
+                since: (value, i) => i + 1,
+                read: () => quizSeen.map(word => [word, 1]),
+                write(entries) {
+                    quizSeen.length = 0;
+                    entries.forEach(([word]) => quizSeen.push(word));
+                    localStorage.setItem(`toeic_quiz_seen`, JSON.stringify(quizSeen));
+                }
+            },
+            today: {
+                // 只留最近一天背的字；同一天在兩台裝置背的合在一起算
+                read() {
+                    const { date, words } = JSON.parse(localStorage.getItem(`toeic_progress_words`) || `{}`);
+                    return date ? [[`day`, [dayNumber(new Date(date)), ...words]]] : [];
+                },
+                write(entries) {
+                    const [day, ...words] = entries.length ? entries[0][1] : [dayNumber()];
+                    if (day !== dayNumber()) return;
+                    const date = new Date().toDateString();
+                    state.progress = words.length;
+                    localStorage.setItem(`toeic_progress_words`, JSON.stringify({ date, words }));
+                    localStorage.setItem(`toeic_progress`, state.progress);
+                    localStorage.setItem(`toeic_progress_date`, date);
+                }
+            }
+        };
+        const syncPartOf = {
+            toeic_fav: `fav`, toeic_err: `err`, toeic_studied: `studied`, toeic_srs: `srs`, toeic_stages: `stages`,
+            toeic_last_stage: `stages`, toeic_quiz_seen: `seen`, toeic_progress_words: `today`
+        };
+        const syncMeta = {};
+        const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        const packSync = meta => JSON.stringify(Object.fromEntries(Object.entries(meta).sort(([a], [b]) => a < b ? -1 : 1)));
+
+        function pickNewer(name, a, b) {
+            if (name === `today`) {
+                if (a[1][0] !== b[1][0]) return a[1][0] > b[1][0] ? a : b;
+                const words = [...new Set([...a[1].slice(1), ...b[1].slice(1)])].sort();
+                return [Math.max(a[0], b[0]), [a[1][0], ...words]];
+            }
+            if (name === `stages` && !(a[0] && b[0]) && Array.isArray(a[1]) && Array.isArray(b[1])) {
+                const ahead = a[1][1] - b[1][1] || a[1][0] - b[1][0];
+                return [Math.max(a[0], b[0]) + (ahead ? 1 : 0), (ahead >= 0 ? a : b)[1]];
+            }
+            if (a[0] !== b[0]) return a[0] > b[0] ? a : b;
+            if (!a[1] || !b[1]) return a[1] ? a : b;
+            return JSON.stringify(a[1]) >= JSON.stringify(b[1]) ? a : b;
+        }
+        function mergeSync(name, ours, theirs) {
+            const merged = { ...ours };
+            Object.entries(theirs).forEach(([key, entry]) => {
+                merged[key] = Object.hasOwn(merged, key) ? pickNewer(name, merged[key], entry) : entry;
+            });
+            // 合併過一次之後就照時間比，之後往回翻才不會被舊進度蓋掉
+            if (name === `stages`) Object.keys(merged).forEach(key => { if (!merged[key][0]) merged[key] = [1, merged[key][1]]; });
+            return merged;
+        }
+
+        // 找出這台裝置剛改了什麼，記下時間。touched 是剛按過的那個字，結果一樣也算新的一筆
+        function captureSync(name, touched) {
+            const part = syncParts[name];
+            const first = !syncMeta[name];
+            const meta = syncMeta[name] = syncMeta[name] || {};
+            const now = Date.now();
+            const here = new Set();
+            part.read().forEach(([key, value], i) => {
+                here.add(key);
+                const old = Object.hasOwn(meta, key) ? meta[key] : null;
+                if (old && key !== touched && sameValue(old[1], value)) return;
+                const at = name === `today` ? 1 : first ? (part.since ? part.since(value, i) : now + i) : Math.max(now, old ? old[0] + 1 : 0);
+                meta[key] = old && name === `today` ? pickNewer(name, old, [at, value]) : [at, value];
+            });
+            if (part.removable) {
+                Object.keys(meta).forEach(key => {
+                    // 這一版網站沒有的字不能當成被刪掉
+                    if (!here.has(key) && meta[key][1] && wordByName.has(key)) meta[key] = [Math.max(now, meta[key][0] + 1), 0];
+                });
+            }
+            localStorage.setItem(`toeic_sync_${name}`, JSON.stringify(meta));
+        }
+        // 把合併好的結果放回這台裝置；有變動才回傳 true
+        function adoptSync(name, incoming) {
+            const merged = mergeSync(name, syncMeta[name] || {}, incoming);
+            if (packSync(merged) === packSync(syncMeta[name] || {})) return false;
+            syncMeta[name] = merged;
+            localStorage.setItem(`toeic_sync_${name}`, JSON.stringify(merged));
+            syncParts[name].write(Object.entries(merged).filter(([, entry]) => entry[1]).sort((a, b) => a[1][0] - b[1][0] || (a[0] < b[0] ? -1 : 1)).map(([key, entry]) => [key, entry[1]]));
+            return true;
+        }
+
+        const sync = { on: false, user: null, busy: false, failed: false, at: 0, timer: 0, dirty: new Set(), ready: null, asked: false };
+
+        // 所有學習記錄都從這裡存，登入過的裝置會順便排進同步
+        function saveRecord(key, value, touched) {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+            if (!sync.on) return;
+            const name = syncPartOf[key];
+            captureSync(name, touched);
+            sync.dirty.add(name);
+            queueSync(3000);
+        }
+        function queueSync(wait) {
+            clearTimeout(sync.timer);
+            if (sync.user) sync.timer = setTimeout(() => runSync([]), wait);
+        }
+
+        async function syncPart(name, uid) {
+            const { doc, runTransaction, serverTimestamp } = sync.sdk;
+            const ref = doc(sync.db, `users`, uid, `records`, name);
+            const merged = await runTransaction(sync.db, async tx => {
+                const saved = await tx.get(ref);
+                const text = saved.exists() ? saved.data().data : `{}`;
+                const all = mergeSync(name, syncMeta[name], JSON.parse(text));
+                if (packSync(all) !== text) tx.set(ref, { data: packSync(all), at: serverTimestamp() });
+                return all;
+            });
+            return sync.user && sync.user.uid === uid && adoptSync(name, merged);
+        }
+        async function runSync(names = Object.keys(syncParts)) {
+            names.forEach(name => sync.dirty.add(name));
+            if (!sync.user || sync.busy || !sync.dirty.size) return;
+            clearTimeout(sync.timer);
+            const batch = [...sync.dirty];
+            sync.dirty.clear();
+            sync.busy = true;
+            renderAccount();
+            const done = await Promise.allSettled(batch.map(name => syncPart(name, sync.user.uid)));
+            sync.busy = false;
+            batch.filter((name, i) => done[i].status === `rejected`).forEach(name => sync.dirty.add(name));
+            const failure = done.find(d => d.status === `rejected`);
+            sync.failed = !!failure;
+            if (failure) console.warn(`同步沒有成功`, failure.reason);
+            else sync.at = Date.now();
+            if (done.some(d => d.value)) refreshAfterSync();
+            if (sync.asked && !failure) {
+                sync.asked = false;
+                showToast(`登入成功，記錄已同步`);
+            }
+            renderAccount();
+            if (sync.dirty.size) queueSync(failure ? 60000 : 3000);
+        }
+        // 別的裝置有新記錄時更新畫面；正在背單字或測驗就不打斷
+        function refreshAfterSync() {
+            updateProgress();
+            if (state.view === `home`) renderHome();
+            if (state.view === `quiz-select`) renderQuizSources();
+            if (state.view === `favorites`) filterFavorites([`fav`, `err`, `studied`].find(t => document.getElementById(`tab-${t}`).getAttribute(`aria-selected`) === `true`));
+        }
+
+        // 登入
+        function loadSync() {
+            sync.ready = sync.ready || Promise.all([`app`, `auth`, `firestore-lite`].map(file => import(`${SYNC_SDK}${file}.js`)))
+                .then(([app, auth, store]) => {
+                    const site = app.initializeApp(firebaseConfig);
+                    sync.sdk = { ...auth, ...store };
+                    sync.auth = auth.getAuth(site);
+                    sync.auth.languageCode = `zh-TW`;
+                    sync.db = store.getFirestore(site);
+                    auth.onAuthStateChanged(sync.auth, onSyncUser);
+                }).catch(err => {
+                    sync.ready = null;
+                    throw err;
+                });
+            return sync.ready;
+        }
+        async function onSyncUser(user) {
+            if (user && !claimDevice(user)) {
+                sync.asked = false;
+                await sync.sdk.signOut(sync.auth);
+                return;
+            }
+            sync.user = user;
+            if (user) localStorage.setItem(`toeic_sync_in`, `1`);
+            else localStorage.removeItem(`toeic_sync_in`);
+            renderAccount();
+            if (user) runSync();
+        }
+        // 一台裝置的記錄只跟一個帳號同步，換帳號時先問過，免得兩個人的記錄混在一起
+        function claimDevice(user) {
+            const owner = localStorage.getItem(`toeic_sync_uid`);
+            if (owner && owner !== user.uid) {
+                if (!confirm(`這台裝置現在是另一個帳號的記錄。\n\n要換成 ${user.email} 的記錄嗎？還沒同步的內容會不見。`)) return false;
+                Object.keys(syncParts).forEach(name => {
+                    syncMeta[name] = {};
+                    syncParts[name].write([]);
+                });
+                refreshAfterSync();
+            }
+            localStorage.setItem(`toeic_sync_uid`, user.uid);
+            if (!sync.on || owner !== user.uid) openRecords();
+            return true;
+        }
+        function openRecords() {
+            Object.keys(syncParts).forEach(name => {
+                const saved = localStorage.getItem(`toeic_sync_${name}`);
+                if (saved && !syncMeta[name]) syncMeta[name] = JSON.parse(saved);
+                captureSync(name);
+            });
+            sync.on = true;
+        }
+
+        const inAppBrowser = /\bLine\/|FBAN|FBAV|Instagram/.exec(navigator.userAgent);
+        const loginErrors = {
+            'auth/popup-blocked': `瀏覽器擋住了登入視窗，請允許彈出式視窗後再按一次。`,
+            'auth/network-request-failed': `目前沒有網路，連上後再按一次。`,
+            'auth/unauthorized-domain': `這個網址還沒有在 Firebase 開放登入。`
+        };
+        function signInGoogle() {
+            const { GoogleAuthProvider, signInWithPopup } = sync.sdk;
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: `select_account` });
+            sync.asked = true;
+            sync.error = ``;
+            signInWithPopup(sync.auth, provider).catch(err => {
+                sync.asked = false;
+                if ([`auth/popup-closed-by-user`, `auth/cancelled-popup-request`].includes(err.code)) return;
+                console.warn(`登入沒有成功`, err);
+                sync.error = loginErrors[err.code] || `登入沒有成功，請再按一次。`;
+                renderAccount();
+            });
+            renderAccount();
+        }
+        function signOutGoogle() {
+            sync.sdk.signOut(sync.auth);
+        }
+
+        function toggleAccount() {
+            const bar = document.getElementById(`accountBar`);
+            document.getElementById(`searchBar`).classList.add(`hidden`);
+            bar.classList.toggle(`hidden`);
+            const open = !bar.classList.contains(`hidden`);
+            renderAccount();
+            if (!open || inAppBrowser) return;
+            sync.error = ``;
+            loadSync().catch(() => { sync.error = `連不上登入服務，請檢查網路後再打開一次。`; }).then(renderAccount);
+        }
+        function syncStatus() {
+            if (sync.busy) return `同步中…`;
+            if (sync.failed) return navigator.onLine ? `這次沒有同步成功，稍後會自動再試。` : `目前沒有網路，連上後會自動同步。`;
+            return sync.at ? `已同步，${new Date(sync.at).toLocaleTimeString(`zh-TW`, { hour: `2-digit`, minute: `2-digit`, hour12: false })}` : ``;
+        }
+        function renderAccount() {
+            const btn = document.getElementById(`accountBtn`);
+            const bar = document.getElementById(`accountBar`);
+            btn.classList.toggle(`is-in`, !!sync.user);
+            btn.classList.toggle(`is-off`, !!sync.user && sync.failed);
+            btn.setAttribute(`aria-label`, sync.user ? `帳號和同步` : `登入同步`);
+            btn.setAttribute(`aria-expanded`, !bar.classList.contains(`hidden`));
+            const outside = inAppBrowser && (inAppBrowser[0] === `Line/`
+                ? [`在 LINE 裡面不能用 Google 登入，要改用瀏覽器打開。`, `<a class="hm-btn hm-btn-main" href="${location.origin}${location.pathname}?openExternalBrowser=1">用瀏覽器打開</a>`]
+                : [`在這個 App 裡面不能用 Google 登入，請從選單改用 Safari 或 Chrome 打開。`, ``]);
+            bar.innerHTML = sync.user ? `
+                <div>
+                    <h2 id="accountName"></h2>
+                    <p role="status">${syncStatus()}</p>
+                    <p>登出後，記錄會留在這台裝置，但不再同步。</p>
+                </div>
+                <div class="hm-actions">
+                    <button class="hm-btn hm-btn-main" onclick="runSync()" ${sync.busy ? `disabled` : ``}>立即同步</button>
+                    <button class="hm-btn hm-btn-alt" onclick="signOutGoogle()">登出</button>
+                </div>` : `
+                <div>
+                    <h2>換一台裝置也能接著背</h2>
+                    <p>登入後，收藏、錯題、已讀單字、複習安排和關卡進度會自動同步。手機、平板和電腦請登入同一個帳號。</p>
+                    <p role="status" class="bad">${outside ? outside[0] : sync.error || ``}</p>
+                </div>
+                <div class="hm-actions">${outside ? outside[1]
+                    : `<button class="hm-btn hm-btn-main" onclick="signInGoogle()" ${sync.auth ? `` : `disabled`}>${sync.auth || sync.error ? `用 Google 登入` : `準備登入…`}</button>`}</div>`;
+            if (sync.user) document.getElementById(`accountName`).textContent = sync.user.email;
+        }
+
+        function startSync() {
+            document.getElementById(`accountBtn`).classList.remove(`hidden`);
+            if (localStorage.getItem(`toeic_sync_uid`)) openRecords();
+            if (localStorage.getItem(`toeic_sync_in`)) loadSync().catch(err => console.warn(`連不上同步服務`, err));
+            const wake = () => {
+                if (sync.user) { if (Date.now() - sync.at > 20000) runSync(); }
+                else if (localStorage.getItem(`toeic_sync_in`)) loadSync().catch(() => {});
+            };
+            document.addEventListener(`visibilitychange`, () => document.hidden ? runSync([]) : wake());
+            window.addEventListener(`focus`, wake);
+            window.addEventListener(`online`, wake);
+            // 同一台裝置開兩個分頁時，互相接上對方的改動
+            window.addEventListener(`storage`, e => {
+                const name = e.newValue && e.key && e.key.startsWith(`toeic_sync_`) && e.key.slice(11);
+                if (sync.on && Object.hasOwn(syncParts, name) && adoptSync(name, JSON.parse(e.newValue))) refreshAfterSync();
+            });
+        }
+
         // Run App
         init();
+        if (firebaseConfig) startSync();
     </script>
 </body>
 </html>
